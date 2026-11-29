@@ -13,7 +13,10 @@
 	let { gear }: { gear: Gear } = $props();
 
 	const activeTabs = $derived(getActiveTabs(gear));
-	let currentTab = $state(activeTabs[0].value);
+	let selectedTab = $state<string>();
+	const currentTab = $derived(
+		activeTabs.find((tab) => tab.value === selectedTab)?.value ?? activeTabs[0].value
+	);
 
 	function getActiveTabs(gear: ReadonlyGear) {
 		if (getOnlyScrolls(gear).length > 0) {
@@ -26,7 +29,7 @@
 	}
 </script>
 
-<Tabs.Root bind:value={currentTab}>
+<Tabs.Root value={currentTab} onValueChange={(value) => (selectedTab = value)}>
 	<Tabs.List
 		class={cn(
 			'grid w-full border-b',

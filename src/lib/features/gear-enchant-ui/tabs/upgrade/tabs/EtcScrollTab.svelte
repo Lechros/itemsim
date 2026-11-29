@@ -7,19 +7,23 @@
 	import FormControl from '#lib/features/gear-enchant-ui/form/FormControl.svelte';
 	import FormItem from '#lib/features/gear-enchant-ui/form/FormItem.svelte';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
-	import { getGearOptionStrings } from '#lib/utils/index.ts';
-	import { type Gear, type Scroll } from '@malib/gear';
+	import { canApplyScroll, type Gear, type Scroll } from '@malib/gear';
 	import { XIcon } from '@lucide/svelte';
 	import ResetSection from '../components/ResetSection.svelte';
 	import ResileSection from '../components/ResileSection.svelte';
-	import { getEtcScrolls, getOnlyScrolls } from '../model/etcScroll';
+	import { getEtcScrollOptionStrings, getEtcScrolls, getOnlyScrolls } from '../model/etcScroll';
 
 	let { gear }: { gear: Gear } = $props();
 
 	const onlyScrolls = $derived(getOnlyScrolls(gear));
 	const etcScrolls = $derived(getEtcScrolls(gear));
 	const scrolls = $derived<Scroll[]>(onlyScrolls.length > 0 ? onlyScrolls : etcScrolls);
-	let selectedScroll = $state<Scroll | null>(scrolls.length === 1 ? scrolls[0] : null);
+	let selectedName = $state<string | null>();
+	const selectedScroll = $derived(
+		selectedName === undefined && scrolls.length === 1
+			? scrolls[0]
+			: scrolls.find((scroll) => scroll.name === selectedName)
+	);
 
 	function applyScroll(gear: Gear, scroll: Scroll, count: number = 1) {
 		for (let i = 0; i < count; i++) {
@@ -33,7 +37,7 @@
 		<SelectListItem
 			value={scroll.name}
 			class="rounded-none ps-4"
-			onSelect={() => (selectedScroll = scroll)}
+			onSelect={() => (selectedName = scroll.name)}
 		>
 			{#if scroll.icon}
 				<ItemRawIcon icon={scroll.icon} />
@@ -46,7 +50,7 @@
 <Separator />
 
 {#if selectedScroll}
-	{@const optionStrings = getGearOptionStrings(selectedScroll.option)}
+	{@const optionStrings = getEtcScrollOptionStrings(selectedScroll)}
 	<FormSection class="gap-3">
 		<!-- Title -->
 		<div class="flex h-9 items-center gap-2">
@@ -54,7 +58,7 @@
 				<ItemRawIcon icon={selectedScroll.icon} />
 			{/if}
 			<div class="text-sm font-medium">{selectedScroll.name}</div>
-			<Button variant="ghost" size="icon" class="ml-auto" onclick={() => (selectedScroll = null)}>
+			<Button variant="ghost" size="icon" class="ml-auto" onclick={() => (selectedName = null)}>
 				<XIcon />
 			</Button>
 		</div>
@@ -74,16 +78,21 @@
 		</BalancedGrid>
 
 		<FormControl>
-			<Button onclick={() => applyScroll(gear, selectedScroll!)} disabled={!gear.canApplyScroll}>
+			<Button
+				onclick={() => applyScroll(gear, selectedScroll!)}
+				disabled={!canApplyScroll(gear, selectedScroll)}
+			>
 				{selectedScroll.name} 사용하기
 			</Button>
-			<Button
-				variant="outline"
-				onclick={() => applyScroll(gear, selectedScroll!, gear.scrollUpgradeableCount)}
-				disabled={!gear.canApplyScroll}
-			>
-				{gear.scrollUpgradeableCount}회 사용
-			</Button>
+			{#if !selectedScroll.growth}
+				<Button
+					variant="outline"
+					onclick={() => applyScroll(gear, selectedScroll!, gear.scrollUpgradeableCount)}
+					disabled={!gear.canApplyScroll}
+				>
+					{gear.scrollUpgradeableCount}회 사용
+				</Button>
+			{/if}
 		</FormControl>
 	</FormSection>
 {:else}

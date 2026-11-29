@@ -113,6 +113,7 @@
 			cuttable: gear.attributes.cuttable,
 			accountShareTag: gear.attributes.accountShareTag,
 			lucky: gear.attributes.lucky,
+			yggdrasilScroll: gear.growth?.scroll,
 			incline: gear.attributes.incline,
 			starScroll: gear.starScroll
 		})

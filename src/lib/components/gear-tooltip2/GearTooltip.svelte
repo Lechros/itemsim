@@ -226,6 +226,9 @@
 						: (gear.attributes.growthExp ?? 0) + '%'}"
 				/>
 			</div>
+			{#if gear.growth?.scroll}
+				<DetailText color="gray" class="ml-[85px]" value={gear.growth.scroll} />
+			{/if}
 		{/if}
 		{#if gear.attributes.attackSpeed || isWeapon(gear.type) || gear.type === GearType.katara}
 			<div class="flex">
