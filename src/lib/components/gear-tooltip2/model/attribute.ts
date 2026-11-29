@@ -10,13 +10,15 @@ export function getTopAttributeHtmlStrings(
 	attributes: GearAttributeData | GearAttribute
 ): string[] {
 	const result: string[] = [];
-	let temp: string[] = [];
+	const temp: string[] = [];
 
 	// 교환
 	if (attributes.trade === GearTrade.TradeBlock) {
 		temp.push('#$r교환 불가#');
 	} else if (attributes.trade === GearTrade.EquipTradeBlock) {
 		temp.push('#$r장착 시 교환 불가#');
+	} else if (attributes.trade === GearTrade.TradeOnce) {
+		result.push('#$r1회 교환 가능 (거래 후 교환 불가)#');
 	}
 	if (attributes.cuttableCount !== undefined) {
 		const cuttableText = `#$r(가위 사용 잔여 횟수 : ${attributes.cuttableCount} / ${attributes.totalCuttableCount})#`;
@@ -24,7 +26,6 @@ export function getTopAttributeHtmlStrings(
 	}
 	if (temp.length > 0) {
 		result.push(temp.join(' '));
-		temp = [];
 	}
 
 	// 계정 내 이동

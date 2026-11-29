@@ -17,6 +17,8 @@ export function getTags({ only, trade, onlyEquip, share, canPotential }: Partial
 		tags.push('교환 불가');
 	} else if (trade === GearTrade.EquipTradeBlock) {
 		tags.push('장착 시 교환 불가');
+	} else if (trade === GearTrade.TradeOnce) {
+		tags.push('1회 교환 가능 (거래 후 교환 불가)');
 	}
 	if (onlyEquip) {
 		tags.push('고유장착 아이템');
