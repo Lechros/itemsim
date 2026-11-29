@@ -60,7 +60,7 @@
 		"wrangler": "^4.169.0"
 	},
 	"dependencies": {
-		"@malib/gear": "2.3.0",
+		"@malib/gear": "2.4.0",
 		"@tanstack/svelte-query": "^6.4.7",
 		"dexie": "^4.4.7",
 		"es-hangul": "^2.4.0",

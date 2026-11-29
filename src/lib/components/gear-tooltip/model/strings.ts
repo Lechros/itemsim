@@ -40,9 +40,10 @@ export function getDescriptions({
 	cuttable,
 	accountShareTag,
 	lucky,
+	yggdrasilScroll,
 	incline,
 	starScroll
-}: Partial<GearAttribute> & { desc?: string; starScroll: boolean }) {
+}: Partial<GearAttribute> & { desc?: string; yggdrasilScroll?: string; starScroll: boolean }) {
 	const descs: string[] = [];
 
 	if (desc) {
@@ -64,6 +65,10 @@ export function getDescriptions({
 		descs.push(
 			'#c3개 이상 착용하고 있는 모든 세트 아이템에 포함되는 럭키 아이템! (단, 2개 이상의 럭키 아이템 착용 시 1개만 효과 적용.)#'
 		);
+	}
+
+	if (yggdrasilScroll) {
+		descs.push(`#c${yggdrasilScroll} 성공#`);
 	}
 
 	if (incline && Object.values(incline).some((value) => value > 0)) {

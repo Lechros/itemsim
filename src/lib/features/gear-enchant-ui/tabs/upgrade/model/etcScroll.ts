@@ -1,12 +1,19 @@
 import {
+	canApplyYggdrasil,
 	GearType,
+	getYggdrasilScroll,
 	isAccessory,
 	isArmor,
 	isDoubleHandWeapon,
+	isDragonGear,
 	isLeftWeapon,
+	isMechanicGear,
+	YggdrasilType,
 	type ReadonlyGear,
 	type Scroll
 } from '@malib/gear';
+import { getGearOptionStrings, getSingleGearOptionStrings } from '#lib/utils/option.ts';
+import { cumulativeRanges, rangeEntries } from '../../growth/growth.ts';
 import { scrollData } from './scrollData';
 
 export function showEtcScrollTab(gear: ReadonlyGear) {
@@ -174,5 +181,32 @@ export function getEtcScrolls(gear: ReadonlyGear) {
 		);
 	}
 
+	if (isMechanicGear(gear.type) || isDragonGear(gear.type)) return scrolls;
+
+	const types = [YggdrasilType.str, YggdrasilType.int, YggdrasilType.dex, YggdrasilType.luk];
+	for (const advanced of [true, false]) {
+		if (!canApplyYggdrasil(gear, advanced)) continue;
+		const firstIcon = advanced ? 2048500 : 2048504;
+		for (const [index, type] of types.entries()) {
+			scrolls.push({
+				...getYggdrasilScroll(gear, type, advanced),
+				icon: String(firstIcon + index)
+			});
+		}
+	}
 	return scrolls;
+}
+
+export function getEtcScrollOptionStrings(scroll: Scroll) {
+	const strings = getGearOptionStrings(scroll.option);
+	if (scroll.growth) {
+		const stages = Object.values(scroll.growth.levels).map((level) => level.option ?? {});
+		const maxLevel = stages.length + 1;
+		for (const [key, [min, max]] of rangeEntries(cumulativeRanges(stages, maxLevel))) {
+			const [stat, from] = getSingleGearOptionStrings(key, min, true);
+			const [, to] = getSingleGearOptionStrings(key, max, true);
+			strings.push([stat, min === max ? from : `${from} ~ ${to}`]);
+		}
+	}
+	return strings;
 }

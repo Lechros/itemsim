@@ -18,7 +18,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const gear: GearData = {
-	version: 4,
+	version: 5,
 	id: 1212145,
 	name: '테스트 장비',
 	icon: '1212145',
@@ -29,8 +29,15 @@ const gear: GearData = {
 };
 
 describe('가져온 장비 검증', () => {
-	test('유효한 장비를 저장한다', async () => {
-		await importGears(serializeExportPayload({ version: 2, type: 'export', items: [{ gear }] }));
+	test('v4 장비를 가져오면 v5로 저장한다', async () => {
+		const legacyGear = { ...gear, version: 4 };
+		await importGears(
+			serializeExportPayload({
+				version: 2,
+				type: 'export',
+				items: [{ gear: legacyGear }]
+			})
+		);
 		expect(addGearRows).toHaveBeenCalledWith([
 			expect.objectContaining({ gear, createdAt: expect.any(Date), updatedAt: expect.any(Date) })
 		]);

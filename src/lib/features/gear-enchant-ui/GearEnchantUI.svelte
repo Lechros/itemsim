@@ -11,6 +11,7 @@
 	import GearAddOptionUI from '#lib/features/gear-enchant-ui/tabs/add-option/GearAddOptionUI.svelte';
 	import GearAttributeUI from '#lib/features/gear-enchant-ui/tabs/attributes/GearAttributeUI.svelte';
 	import GearExceptionalUI from '#lib/features/gear-enchant-ui/tabs/exceptional/GearExceptionalUI.svelte';
+	import GearGrowthUI from '#lib/features/gear-enchant-ui/tabs/growth/GearGrowthUI.svelte';
 	import GearAdditionalPotentialUI from '#lib/features/gear-enchant-ui/tabs/potential/GearAdditionalPotentialUI.svelte';
 	import GearPotentialUI from '#lib/features/gear-enchant-ui/tabs/potential/GearPotentialUI.svelte';
 	import GearSoulWeaponUI from '#lib/features/gear-enchant-ui/tabs/soul-weapon/GearSoulWeaponUI.svelte';
@@ -187,6 +188,11 @@
 				</Tabs.Content>
 				<Tabs.Content value="scroll">
 					<GearUpgradeUI {gear} />
+				</Tabs.Content>
+				<Tabs.Content value="growth">
+					{#key gear}
+						<GearGrowthUI {gear} />
+					{/key}
 				</Tabs.Content>
 				<Tabs.Content value="bonus">
 					<GearAddOptionUI {gear} />

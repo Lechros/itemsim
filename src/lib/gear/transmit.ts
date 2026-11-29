@@ -5,7 +5,7 @@ import { Gear, GearCapability, ReadonlyGear, type GearData, type PotentialData }
  * 장비의 강화/옵션 정보를 장비 정보에 복사합니다.
  * 성공했을 경우, src의 상태는 보장되지 않습니다.
  * 실패했을 경우, dst의 상태는 보장되지 않습니다.
- * 놀라운 장비강화가 적용된 경우 보너스 스탯이 변경될 수 있습니다.
+ * 놀라운 장비강화가 적용된 경우 별 개수와 보너스를 포함한 강화 수치를 그대로 복사합니다.
  * @param src 기존 장비의 강화/옵션 정보
  * @param dst 기본 장비 정보
  * @returns 복사가 성공했는지 여부
@@ -51,20 +51,31 @@ export function transmit(src: GearData, dst: GearData): boolean {
 	}
 	dstGear.data.attributes.canScroll = canScroll;
 
-	// Starforce
-	const canStarforce = dstGear.attributes.canStarforce;
-	dstGear.data.attributes.canStarforce = GearCapability.Can;
-	dstGear.resetStarforce();
-	if (srcGear.star) {
-		for (let i = 0; i < srcGear.star; i++) {
-			if (srcGear.starScroll) {
-				dstGear.applyStarScrollIgnoringMaxStar(false);
-			} else {
-				dstGear.applyStarforceIgnoringMaxStar();
-			}
-		}
+	// Earned growth stats carry over even if the base item's growth rules change.
+	if (src.growthOption) dst.growthOption = src.growthOption;
+	if (!dst.growth && src.growth?.scroll !== undefined) {
+		dst.growth = src.growth;
 	}
-	dstGear.data.attributes.canStarforce = canStarforce;
+	if (dst.growth) {
+		const level = src.attributes.growthLevel ?? dst.attributes.growthLevel ?? 1;
+		dst.attributes.growthLevel = Math.min(level, dstGear.maxGrowthLevel ?? 1);
+		dst.attributes.growthExp = src.attributes.growthExp ?? dst.attributes.growthExp ?? 0;
+	}
+
+	// Starforce
+	if (src.starScroll) {
+		dst.star = src.star;
+		dst.starScroll = src.starScroll;
+		dst.starforceOption = src.starforceOption;
+	} else {
+		const canStarforce = dstGear.attributes.canStarforce;
+		dstGear.data.attributes.canStarforce = GearCapability.Can;
+		dstGear.resetStarforce();
+		for (let i = 0; i < srcGear.star; i++) {
+			dstGear.applyStarforceIgnoringMaxStar();
+		}
+		dstGear.data.attributes.canStarforce = canStarforce;
+	}
 
 	// AddOption
 	const canAddOption = dstGear.attributes.canAddOption;

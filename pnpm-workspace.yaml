@@ -23,4 +23,4 @@ minimumReleaseAgeExclude:
   - '@vitest/mocker@5.0.4'
   - '@vitest/spy@5.0.4'
   - vitest@5.0.4
-  - '@malib/gear@2.3.0'
+  - '@malib/gear@2.4.0'

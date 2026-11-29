@@ -1,7 +1,6 @@
 import { migrate, type GearData } from '@malib/gear';
 import ky from 'ky';
 import { env } from '#lib/config/env.ts';
-import { GEAR_VERSION } from '#lib/config/constant.ts';
 import { join } from '#lib/api/url.ts';
 
 export interface SearchGearSummary {
@@ -35,7 +34,7 @@ export function getGearData(id: number, signal?: AbortSignal) {
 	return ky
 		.get(getGearDataUrl(id), { signal })
 		.json<object>()
-		.then((data) => migrate(data as GearData, GEAR_VERSION) as GearData);
+		.then((data) => migrate(data as GearData));
 }
 
 export function getGearDatasUrl(ids: number[]) {
@@ -46,8 +45,8 @@ export async function getGearDatas(ids: number[]) {
 	if (ids.length === 0) {
 		return [];
 	}
-	return (await ky.get(getGearDatasUrl(ids)).json<object[]>()).map(
-		(data) => migrate(data as GearData, GEAR_VERSION) as GearData
+	return (await ky.get(getGearDatasUrl(ids)).json<object[]>()).map((data) =>
+		migrate(data as GearData)
 	);
 }
 
