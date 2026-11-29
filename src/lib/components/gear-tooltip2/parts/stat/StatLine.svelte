@@ -5,6 +5,7 @@
 		type GearAddOption,
 		type GearBaseOption,
 		type GearOption,
+		type GearGrowthOption,
 		type GearStarforceOption,
 		type GearUpgradeOption
 	} from '@malib/gear';
@@ -22,7 +23,10 @@
 
 	const base = $derived(gear.baseOption[key as keyof GearBaseOption]);
 	const add = $derived(gear.addOption[key as keyof GearAddOption]);
-	const upgrade = $derived(gear.upgradeOption[key as keyof GearUpgradeOption]);
+	const upgrade = $derived(
+		gear.upgradeOption[key as keyof GearUpgradeOption] +
+			gear.growthOption[key as keyof GearGrowthOption]
+	);
 	const starforce = $derived(gear.starforceOption[key as keyof GearStarforceOption]);
 	const sum = $derived(base + add + upgrade + starforce);
 	const [label, valueStr] = $derived(getSingleGearOptionStrings(key, sum, true));

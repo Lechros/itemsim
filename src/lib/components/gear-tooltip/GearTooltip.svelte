@@ -3,6 +3,7 @@
 		GearCapability,
 		ReadonlyGear,
 		type GearAddOption,
+		type GearGrowthOption,
 		type GearStarforceOption,
 		type GearUpgradeOption
 	} from '@malib/gear';
@@ -196,12 +197,22 @@
 	<DetailWrapper>
 		<DetailSuperior superior={gear.attributes.superior} />
 		<DetailGearType gearType={gear.type} attackSpeed={gear.attributes.attackSpeed} />
+		{#if gear.maxGrowthLevel !== undefined && gear.attributes.growthLevel !== undefined}
+			{@const max = gear.growthMax}
+			<div class="gt--detail gt--orange2">
+				성장 레벨 : {max ? 'MAX' : gear.attributes.growthLevel + ' / ' + gear.maxGrowthLevel}
+			</div>
+			<div class="gt--detail gt--orange2">
+				성장 경험치 : {max ? 'MAX' : (gear.attributes.growthExp ?? 0) + '%'}
+			</div>
+		{/if}
 		{#each detailOptions as [type, isPercent], index (index)}
 			<DetailOption
 				{type}
 				base={gear.baseOption[type]}
 				add={gear.addOption[type as keyof GearAddOption]}
-				upgrade={gear.upgradeOption[type as keyof GearUpgradeOption]}
+				upgrade={gear.upgradeOption[type as keyof GearUpgradeOption] +
+					gear.growthOption[type as keyof GearGrowthOption]}
 				starforce={gear.starforceOption[type as keyof GearStarforceOption]}
 				{isPercent}
 			/>

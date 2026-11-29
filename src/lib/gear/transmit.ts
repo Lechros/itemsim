@@ -51,6 +51,17 @@ export function transmit(src: GearData, dst: GearData): boolean {
 	}
 	dstGear.data.attributes.canScroll = canScroll;
 
+	// Earned growth stats carry over even if the base item's growth rules change.
+	if (src.growthOption) dst.growthOption = src.growthOption;
+	if (!dst.growth && src.growth?.scroll !== undefined) {
+		dst.growth = src.growth;
+	}
+	if (dst.growth) {
+		const level = src.attributes.growthLevel ?? dst.attributes.growthLevel ?? 1;
+		dst.attributes.growthLevel = Math.min(level, dstGear.maxGrowthLevel ?? 1);
+		dst.attributes.growthExp = src.attributes.growthExp ?? dst.attributes.growthExp ?? 0;
+	}
+
 	// Starforce
 	if (src.starScroll) {
 		dst.star = src.star;
