@@ -35,7 +35,7 @@ function createDestiny2Weapon() {
 		},
 		scrollUpgradeableCount: 9,
 		type: GearType.shiningRod,
-		version: 4
+		version: 5
 	} satisfies GearData);
 }
 

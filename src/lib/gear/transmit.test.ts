@@ -5,7 +5,7 @@ import { transmit } from './transmit';
 describe('장비 강화 정보 복사', () => {
 	test.each([true, false])('소울웨폰 활성 여부 %s와 관계없이 소울 정보를 보존한다', (enchanted) => {
 		const dst: GearData = {
-			version: 4,
+			version: 5,
 			id: 1212145,
 			name: '데스티니 샤이닝로드',
 			icon: '1212145',

@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function createGear(level: number, amplificationLevel: number) {
 	return new Gear({
-		version: 4,
+		version: 5,
 		id: 1212145,
 		name: '무기',
 		icon: '1212145',

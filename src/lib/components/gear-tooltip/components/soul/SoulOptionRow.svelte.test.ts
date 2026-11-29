@@ -5,7 +5,7 @@ import SoulOptionRow from './SoulOptionRow.svelte';
 
 test('기본값 0으로 정규화된 소울 옵션에서 실제 옵션만 표시한다', () => {
 	const gear = new Gear({
-		version: 4,
+		version: 5,
 		id: 1212145,
 		name: '무기',
 		icon: '1212145',

@@ -4,7 +4,7 @@ import { setSoulAmplification } from './soul-amplification';
 
 function createGear() {
 	return new Gear({
-		version: 4,
+		version: 5,
 		id: 1212145,
 		name: '무기',
 		icon: '1212145',

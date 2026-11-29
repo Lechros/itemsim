@@ -1,4 +1,3 @@
-import { GEAR_VERSION } from '#lib/config/constant.ts';
 import { migrate, type GearData } from '@malib/gear';
 import Dexie, { liveQuery, type EntityTable } from 'dexie';
 import { getRegExp } from 'korean-regexp';
@@ -150,7 +149,7 @@ export function useGearQuery({ filter, sort = 'createdAtDesc' }: GearQueryOption
  * @returns GearData
  */
 export function extractGearData(row: GearRow) {
-	return migrate(row.gear as GearData, GEAR_VERSION) as GearData;
+	return migrate(row.gear as GearData);
 }
 
 export interface GearQueryOptions {

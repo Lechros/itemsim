@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@malib/gear':
-        specifier: 2.3.0
-        version: 2.3.0
+        specifier: 2.4.0
+        version: 2.4.0
       '@tanstack/svelte-query':
         specifier: ^6.4.7
         version: 6.4.7(svelte@5.59.2(@typescript-eslint/types@8.74.0))
@@ -857,8 +857,8 @@ packages:
     peerDependencies:
       svelte: ^5
 
-  '@malib/gear@2.3.0':
-    resolution: {integrity: sha512-FVs0FRy/VrimUdK1k5tkxALBRxzFwabm1gMWQJmR5OPBOMXTqzZ0wo82aM+ebmZLigQ2sJv5RqwiH+vD0TJHQQ==}
+  '@malib/gear@2.4.0':
+    resolution: {integrity: sha512-M8lBtaKQjm5RWj8d/+ioNA17zqKoRrZrRTmMcKj5o/I0H/26wpNz1fhqqrmPU2Emfa7Rb0OkOaO93gf+7dgxjw==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -3377,7 +3377,7 @@ snapshots:
     dependencies:
       svelte: 5.59.2(@typescript-eslint/types@8.74.0)
 
-  '@malib/gear@2.3.0': {}
+  '@malib/gear@2.4.0': {}
 
   '@oxc-project/types@0.160.0': {}
 
