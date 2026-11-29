@@ -68,5 +68,33 @@ export const exceptionalHammerData = {
 			maxHp: 1000,
 			maxMp: 1000
 		}
+	},
+	'익셉셔널 해머 (포켓)': {
+		name: '익셉셔널 해머 (포켓)',
+		icon: '2644209',
+		option: {
+			str: 20,
+			dex: 20,
+			int: 20,
+			luk: 20,
+			attackPower: 15,
+			magicPower: 15,
+			maxHp: 1000,
+			maxMp: 1000
+		}
+	},
+	'익셉셔널 해머 (펜던트)': {
+		name: '익셉셔널 해머 (펜던트)',
+		icon: '2644210',
+		option: {
+			str: 20,
+			dex: 20,
+			int: 20,
+			luk: 20,
+			attackPower: 15,
+			magicPower: 15,
+			maxHp: 1000,
+			maxMp: 1000
+		}
 	}
 };

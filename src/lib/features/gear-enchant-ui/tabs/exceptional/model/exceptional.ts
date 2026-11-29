@@ -15,6 +15,10 @@ export function getExceptionalHammer(gear: Gear) {
 			return exceptionalHammerData['익셉셔널 해머 (눈장식)'];
 		case GearType.medal:
 			return exceptionalHammerData['익셉셔널 해머 (훈장)'];
+		case GearType.pocket:
+			return exceptionalHammerData['익셉셔널 해머 (포켓)'];
+		case GearType.pendant:
+			return exceptionalHammerData['익셉셔널 해머 (펜던트)'];
 		default:
 			return null;
 	}
