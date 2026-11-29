@@ -110,7 +110,7 @@ function getSingleGearOptionStringsInternal(
 
 export function getGearOptionStrings(option: Partial<GearOption>, plus: boolean = true) {
 	const strings: [string, string][] = [];
-	for (const prop of props) {
+	for (const prop of gearOptionOrder) {
 		if (option[prop]) {
 			const summary = getSingleGearOptionStrings(prop, option[prop], plus);
 			strings.push(summary);
@@ -153,7 +153,7 @@ function everyValueEquals(option: Partial<GearOption>, keys: readonly (keyof Gea
 	return true;
 }
 
-const props = [
+export const gearOptionOrder = [
 	'str',
 	'dex',
 	'int',

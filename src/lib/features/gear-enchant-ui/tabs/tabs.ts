@@ -9,6 +9,7 @@ import {
 	Scroll,
 	Settings2,
 	Star,
+	TrendingUp,
 	type LucideIcon
 } from '@lucide/svelte';
 
@@ -43,6 +44,12 @@ export const tabs: GearEnchantTab[] = [
 		value: 'scroll',
 		disabled: (gear: Gear) => !gear.supportsUpgrade,
 		icon: Scroll
+	},
+	{
+		label: '성장',
+		value: 'growth',
+		disabled: (gear: Gear) => !gear.supportsGrowth,
+		icon: TrendingUp
 	},
 	{
 		label: '추가옵션',
