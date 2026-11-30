@@ -1,5 +1,25 @@
 import { describe, expect, test } from 'vitest';
-import { getSoulDatas, getSoulOptionString } from './soul';
+import { PotentialGrade } from '@malib/gear';
+import { getSoulDatas, getSoulOptionString, getSoulResetDescription } from './soul';
+
+describe('소울 웨폰 초기화 안내', () => {
+	const soul = { name: '위대한 소울', option: {} };
+	test.each([
+		[{ enchanted: true }, '소울 인챈트가 해제돼요.'],
+		[{ enchanted: true, soul }, '소울 인챈트가 해제되고, 장착한 소울이 사라져요.'],
+		[
+			{ enchanted: true, soul, amplificationLevel: 1, potentialGrade: PotentialGrade.Rare },
+			'소울 인챈트가 해제되고, 장착한 소울과 증폭 단계, 소울 잠재능력이 모두 사라져요.'
+		],
+		[
+			{ enchanted: false, amplificationLevel: 2, potentialGrade: PotentialGrade.Rare },
+			'저장된 증폭 단계와 소울 잠재능력이 모두 사라져요.'
+		],
+		[{ enchanted: false, soul }, '저장된 소울이 사라져요.']
+	] as const)('%j', (data, expected) => {
+		expect(getSoulResetDescription(data)).toBe(expected);
+	});
+});
 
 describe('소울 상세 정보 변환', () => {
 	test('일반 소울의 이름과 옵션을 장착 데이터로 변환한다', () => {

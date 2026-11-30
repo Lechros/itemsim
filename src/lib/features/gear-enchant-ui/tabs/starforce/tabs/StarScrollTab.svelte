@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
@@ -90,18 +91,9 @@
 	</FormItem>
 </FormSection>
 
-<FormSection>
-	<FormItem>
-		<FormLabel title="장비 강화 초기화" />
-		<FormControl>
-			<Button
-				variant="destructive"
-				size="sm"
-				disabled={!gear.canResetStarforce || gear.star === 0}
-				onclick={() => gear.resetStarforce()}
-			>
-				초기화
-			</Button>
-		</FormControl>
-	</FormItem>
-</FormSection>
+<GearResetSection
+	target="장비 강화"
+	description="장비 강화 효과가 사라지고 강화 단계가 0성으로 변경돼요."
+	disabled={!gear.canResetStarforce || gear.star === 0}
+	onReset={() => gear.resetStarforce()}
+/>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import { getSoulData, getSoulSearch, type SearchSoulSummary } from '#lib/api/index.ts';
 	import { Highlight } from '#lib/components/highlight/index.ts';
 	import { ItemRawIcon } from '#lib/components/icons/index.ts';
@@ -17,7 +18,7 @@
 	import FormItem from '../../../form/FormItem.svelte';
 	import FormLabel from '../../../form/FormLabel.svelte';
 	import FormSection from '../../../form/FormSection.svelte';
-	import { getSoulDatas, getSoulOptionString } from '../model/soul';
+	import { getSoulDatas, getSoulOptionString, getSoulResetDescription } from '../model/soul';
 	import { josa } from 'es-hangul';
 
 	let { gear }: { gear: Gear } = $props();
@@ -263,21 +264,9 @@
 	</FormItem>
 </FormSection>
 
-<FormSection>
-	<FormItem>
-		<FormLabel
-			title="소울 웨폰 초기화"
-			description="소울 · 증폭 단계 · 소울 잠재능력을 모두 초기화해요."
-		/>
-		<FormControl>
-			<Button
-				variant="destructive"
-				size="sm"
-				onclick={() => gear.resetSoulWeapon()}
-				disabled={!gear.data.soulWeapon}
-			>
-				초기화
-			</Button>
-		</FormControl>
-	</FormItem>
-</FormSection>
+<GearResetSection
+	target="소울 웨폰"
+	description={getSoulResetDescription(gear.data.soulWeapon)}
+	disabled={!gear.data.soulWeapon}
+	onReset={() => gear.resetSoulWeapon()}
+/>
