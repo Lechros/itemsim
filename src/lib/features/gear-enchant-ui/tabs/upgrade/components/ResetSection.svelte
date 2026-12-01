@@ -1,27 +1,20 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Gear } from '@malib/gear';
-	import FormControl from '../../../form/FormControl.svelte';
-	import FormItem from '../../../form/FormItem.svelte';
-	import FormLabel from '../../../form/FormLabel.svelte';
-	import FormSection from '../../../form/FormSection.svelte';
+	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
+	import { josa } from 'es-hangul';
+	import type { Gear } from '@malib/gear';
 
 	let { gear }: { gear: Gear } = $props();
+	const growthScroll = $derived(gear.growth?.scroll);
+	const description = $derived(
+		'모든 주문서 강화 효과가 사라지고 업그레이드 가능 횟수가 복원돼요.' +
+			(growthScroll ? ` ${josa(growthScroll, '으로/로')} 부여된 성장 효과도 함께 사라져요.` : '')
+	);
 </script>
 
-<FormSection>
-	<FormItem>
-		<FormLabel title="주문서 강화 초기화" />
-		<FormControl>
-			<Button
-				variant="destructive"
-				size="sm"
-				disabled={!gear.canResetUpgrade ||
-					gear.scrollUpgradeableCount === gear.scrollTotalUpgradeableCount}
-				onclick={() => gear.resetUpgrade()}
-			>
-				초기화
-			</Button>
-		</FormControl>
-	</FormItem>
-</FormSection>
+<GearResetSection
+	target="주문서 강화"
+	{description}
+	disabled={!gear.canResetUpgrade ||
+		gear.scrollUpgradeableCount === gear.scrollTotalUpgradeableCount}
+	onReset={() => gear.resetUpgrade()}
+/>

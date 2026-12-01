@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import * as Select from '#lib/components/ui/select/index.ts';
 	import { padRight } from '#lib/utils/index.ts';
 	import { AddOptionType, type AddOptionGrade, type Gear } from '@malib/gear';
 	import { untrack } from 'svelte';
-	import FormControl from '../../form/FormControl.svelte';
-	import FormItem from '../../form/FormItem.svelte';
 	import FormLabel from '../../form/FormLabel.svelte';
 	import FormSection from '../../form/FormSection.svelte';
 	import GradeItem from './components/GradeItem.svelte';
@@ -97,24 +95,15 @@
 	</div>
 </FormSection>
 
-<FormSection>
-	<FormItem>
-		<FormLabel title="추가 옵션 초기화" />
-		<FormControl>
-			<Button
-				variant="destructive"
-				size="sm"
-				disabled={!gear.canResetAddOption || gear.addOptions.length === 0}
-				onclick={() => {
-					gear.resetAddOption();
-					for (const option of selectedOptions) {
-						option.type = '';
-						option.grade = 0;
-					}
-				}}
-			>
-				초기화
-			</Button>
-		</FormControl>
-	</FormItem>
-</FormSection>
+<GearResetSection
+	target="추가 옵션"
+	description="모든 추가 옵션이 사라져요."
+	disabled={!gear.canResetAddOption || gear.addOptions.length === 0}
+	onReset={() => {
+		gear.resetAddOption();
+		for (const option of selectedOptions) {
+			option.type = '';
+			option.grade = 0;
+		}
+	}}
+/>

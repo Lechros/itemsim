@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import { ItemRawIcon } from '#lib/components/icons/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { BalancedGrid } from '#lib/features/gear-enchant-ui/balanced-grid/index.ts';
@@ -6,7 +7,6 @@
 	import { Gear } from '@malib/gear';
 	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
-	import FormLabel from '../../form/FormLabel.svelte';
 	import FormSection from '../../form/FormSection.svelte';
 	import { getExceptionalHammer } from './model/exceptional';
 
@@ -73,18 +73,9 @@
 	</FormSection>
 {/if}
 
-<FormSection>
-	<FormItem>
-		<FormLabel title="익셉셔널 강화 초기화" />
-		<FormControl>
-			<Button
-				variant="destructive"
-				size="sm"
-				onclick={() => gear.resetExceptional()}
-				disabled={!gear.canResetExceptional}
-			>
-				초기화
-			</Button>
-		</FormControl>
-	</FormItem>
-</FormSection>
+<GearResetSection
+	target="익셉셔널 강화"
+	description="익셉셔널 강화 효과가 사라지고 강화 가능 횟수가 복원돼요."
+	disabled={!gear.canResetExceptional}
+	onReset={() => gear.resetExceptional()}
+/>
