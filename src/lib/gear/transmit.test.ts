@@ -108,7 +108,7 @@ describe('장비 강화 정보 복사', () => {
 	});
 
 	test.each([true, false])(
-		'성장 단계가 줄거나 사라져도 획득한 스탯을 복사한다 (성장 가능: %s)',
+		'업데이트 후에도 성장이 가능할 때만 누적 성장 스탯을 보존한다 (성장 가능: %s)',
 		(canGrow) => {
 			const dst: GearData = {
 				version: 5,
@@ -133,8 +133,8 @@ describe('장비 강화 정보 복사', () => {
 				}
 			};
 			expect(transmit(src, dst)).toBe(true);
-			expect(dst.growthOption).toEqual({ str: 6, dex: 2 });
-			expect(new Gear(dst).totalOption.str).toBe(16);
+			expect(dst.growthOption).toEqual(canGrow ? { str: 6, dex: 2 } : undefined);
+			expect(new Gear(dst).totalOption.str).toBe(canGrow ? 16 : 10);
 			expect(dst.attributes.growthLevel).toBe(canGrow ? 2 : undefined);
 			expect(dst.attributes.growthExp).toBe(canGrow ? 29 : undefined);
 		}
