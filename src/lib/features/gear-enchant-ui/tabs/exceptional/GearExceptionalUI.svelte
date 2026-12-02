@@ -76,6 +76,6 @@
 <GearResetSection
 	target="익셉셔널 강화"
 	description="익셉셔널 강화 효과가 사라지고 강화 가능 횟수가 복원돼요."
-	disabled={!gear.canResetExceptional}
+	disabled={!gear.canResetExceptional || gear.exceptionalUpgradeCount === 0}
 	onReset={() => gear.resetExceptional()}
 />
