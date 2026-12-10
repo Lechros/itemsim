@@ -23,5 +23,6 @@
 		line-height: 19px;
 		font-weight: bold;
 		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 </style>

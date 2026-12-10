@@ -3,5 +3,5 @@
 </script>
 
 {#if name}
-	<div class="gt--soul gt--yellow">{name} 적용</div>
+	<div class="gt--soul gt--yellow wrap-anywhere">{name} 적용</div>
 {/if}

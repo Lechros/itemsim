@@ -238,11 +238,13 @@
 			)}
 		>
 			<div class="flex w-full gap-3">
-				<div class="bg-muted flex size-14 items-center justify-center rounded-lg">
+				<div class="bg-muted flex size-14 shrink-0 items-center justify-center rounded-lg">
 					<GearIcon icon={gear.shapeIcon} />
 				</div>
-				<div class="flex flex-col items-start">
-					<h3 class="text-base leading-tight font-normal">{gear.name}</h3>
+				<div class="flex min-w-0 flex-1 flex-col items-start">
+					<h3 class="max-w-full truncate text-base leading-tight font-normal" title={gear.name}>
+						{gear.name}
+					</h3>
 					<div class="mt-auto flex gap-1">
 						<Badge variant="outline" class={cn(!gear.star && 'text-muted-foreground')}>
 							<UIImage2 image={gear.starScroll ? 'blueStar' : 'star'} />
@@ -267,7 +269,7 @@
 						{/if}
 					</div>
 				</div>
-				<div class="my-auto ml-auto h-full">
+				<div class="my-auto h-full shrink-0">
 					<ChevronUp class="size-5" />
 				</div>
 			</div>

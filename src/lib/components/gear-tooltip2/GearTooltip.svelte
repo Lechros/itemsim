@@ -166,7 +166,7 @@
 			{#if gear.shape}
 				<div class="flex">
 					<DetailText color="gray" class="w-[85px]" value="현재 외형" />
-					<DetailText value={gear.shape.name} />
+					<DetailText value={gear.shape.name} maxWidth={208} />
 				</div>
 			{/if}
 			<div class="flex">

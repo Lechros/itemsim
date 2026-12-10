@@ -6,6 +6,7 @@
 }
 
 .gt--title {
+	overflow-wrap: anywhere;
 	font-family: 'Dotum';
 	font-weight: bold;
 	font-size: 14px;
