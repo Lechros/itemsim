@@ -4,6 +4,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import { runTransmit, shouldTransmit } from '#lib/gear/index.ts';
 	import { Gear, ReadonlyGear, type GearData } from '@malib/gear';
+	import { isHTTPError } from 'ky';
 	import { toast } from 'svelte-sonner';
 	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
@@ -23,43 +24,66 @@
 		onGearUpdated?: (newGear: GearData, newHash: string) => void | Promise<void>;
 	} = $props();
 
-	let hasBaseUpdate = $state(false);
-	let isApplyingTransmit = $state(false);
+	const descriptions = {
+		checking: '아이템 버전을 확인하고 있어요.',
+		current: '이미 최신 버전의 아이템이에요.',
+		available: '아이템 버전을 업데이트할 수 있어요.',
+		updating: '아이템 버전을 업데이트하고 있어요.',
+		missing: '서버에 이 아이템의 정보가 없어요.',
+		error: '아이템 버전을 확인하지 못했어요.'
+	} as const;
+	let updateState = $state<keyof typeof descriptions>('checking');
 	const patches = $derived(getSpecialPatches(gear));
-
-	let abortController = $state<AbortController | null>(null);
+	let request: AbortController;
 
 	$effect(() => {
-		if (seq == null) return;
-		shouldTransmit(seq).then((v) => {
-			hasBaseUpdate = v;
-		});
+		const controller = new AbortController();
+		request = controller;
+		void checkUpdate(seq, controller.signal);
+		return () => controller.abort();
 	});
 
+	function isMissing(error: unknown) {
+		return isHTTPError(error) && error.response.status === 404;
+	}
+
+	async function checkUpdate(id: number, signal: AbortSignal) {
+		updateState = 'checking';
+		try {
+			const available = await shouldTransmit(id, signal);
+			if (!signal.aborted) updateState = available ? 'available' : 'current';
+		} catch (error) {
+			if (!signal.aborted) updateState = isMissing(error) ? 'missing' : 'error';
+		}
+	}
+
 	async function applyTransmit() {
-		if (!onGearUpdated) return;
-		isApplyingTransmit = true;
-		abortController = new AbortController();
-		const signal = abortController.signal;
+		if (updateState !== 'available' || !onGearUpdated) return;
+		const { signal } = request;
+		updateState = 'updating';
 		try {
 			const result = await runTransmit(seq, signal);
+			if (signal.aborted) return;
 			if (result) {
 				await onGearUpdated(result.gear, result.hash);
-				hasBaseUpdate = false;
+				if (signal.aborted) return;
 				toast.success('아이템 버전을 업데이트했어요.', {
 					description: result.gear.name,
 					position: 'top-center'
 				});
 			}
-		} catch (e) {
+			updateState = 'current';
+		} catch (error) {
 			if (signal.aborted) return;
+			if (isMissing(error)) {
+				updateState = 'missing';
+				return;
+			}
+			updateState = 'available';
 			toast.error('아이템 버전 업데이트에 실패했어요.', {
-				description: e instanceof Error ? e.message : String(e),
+				description: error instanceof Error ? error.message : String(error),
 				position: 'top-center'
 			});
-		} finally {
-			isApplyingTransmit = false;
-			abortController = null;
 		}
 	}
 </script>
@@ -68,18 +92,26 @@
 	<FormItem>
 		<FormLabel
 			title="아이템 업데이트"
-			description={hasBaseUpdate
-				? '아이템 버전을 업데이트할 수 있어요.'
-				: '이미 최신 버전의 아이템이에요.'}
-			disabled={!hasBaseUpdate}
+			description={descriptions[updateState]}
+			disabled={updateState === 'current' || updateState === 'missing'}
 		/>
 		<FormControl>
-			<Button size="sm" disabled={!hasBaseUpdate || isApplyingTransmit} onclick={applyTransmit}>
-				{#if isApplyingTransmit}
-					<Spinner />
-				{/if}
-				업데이트
-			</Button>
+			{#if updateState === 'error'}
+				<Button size="sm" variant="outline" onclick={() => checkUpdate(seq, request.signal)}
+					>다시 시도</Button
+				>
+			{:else}
+				<Button
+					size="sm"
+					disabled={updateState !== 'available' || !onGearUpdated}
+					onclick={applyTransmit}
+				>
+					{#if updateState === 'checking' || updateState === 'updating'}
+						<Spinner aria-hidden="true" />
+					{/if}
+					업데이트
+				</Button>
+			{/if}
 		</FormControl>
 	</FormItem>
 </FormSection>

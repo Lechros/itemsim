@@ -17,7 +17,6 @@
 	let isLoading = $state(true);
 	let gearData = $state<GearData | undefined>(undefined);
 	let lastGearData = $state<GearData | undefined>(undefined);
-	let pendingBaseHash = $state<string | undefined>(undefined);
 	const gear = $derived(gearData ? new Gear(gearData) : undefined);
 
 	$effect(() => {
@@ -31,18 +30,22 @@
 			});
 	});
 
-	function onGearUpdated(newGear: GearData, newHash: string) {
-		gearData = newGear;
-		pendingBaseHash = newHash;
+	async function onGearUpdated(newGear: GearData, newHash: string) {
+		const updatedSeq = seq;
+		const count = await updateGearData(updatedSeq, newGear, { hash: newHash });
+		if (!count) throw new Error('인벤토리에서 아이템을 찾을 수 없어요.');
+		if (seq === updatedSeq) {
+			lastGearData = structuredClone(newGear);
+			gearData = newGear;
+		}
 	}
 
 	$effect(() => {
 		if (gearData && JSON.stringify(gearData) !== JSON.stringify(lastGearData)) {
 			const snapshot = $state.snapshot(gearData);
-			updateGearData(seq, snapshot, pendingBaseHash ? { hash: pendingBaseHash } : undefined)
+			updateGearData(seq, snapshot)
 				.then(() => {
 					lastGearData = snapshot;
-					pendingBaseHash = undefined;
 				})
 				.catch((e) => {
 					toast.error('아이템 저장에 실패했습니다.', {

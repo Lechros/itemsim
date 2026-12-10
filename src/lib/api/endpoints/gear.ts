@@ -55,9 +55,9 @@ export function getGearHashUrl(id: number) {
 }
 
 export async function getGearHash(id: number, signal?: AbortSignal) {
-	const url = getGearHashUrl(id);
-	const response = await fetch(url, { signal });
-	return (await response.json()) as string;
+	const hash = await ky.get(getGearHashUrl(id), { signal, retry: 0 }).json<unknown>();
+	if (typeof hash !== 'string' || !hash) throw new Error('아이템 버전 정보가 올바르지 않아요.');
+	return hash;
 }
 
 export function getGearHashesUrl(ids: number[]) {

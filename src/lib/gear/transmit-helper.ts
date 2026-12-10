@@ -7,18 +7,15 @@ import { transmit } from './transmit';
  * 해당 장비가 업데이트가 필요한지 여부를 반환합니다.
  * 저장된 hash가 존재하지 않는 경우 항상 true를 반환합니다.
  */
-export async function shouldTransmit(seq: number): Promise<boolean> {
-	const rows = await getGearRow(seq);
-	if (!rows) return false;
-	const row = rows[0];
-	if (!row) return false;
+export async function shouldTransmit(seq: number, signal?: AbortSignal): Promise<boolean> {
+	const [row] = await getGearRow(seq);
+	if (!row) throw new Error('인벤토리에서 아이템을 찾을 수 없어요.');
 
 	const currentGear = extractGearData(row);
 	const gearId = currentGear.id;
 	const storedHash = row.hash;
 
-	const serverHash = await getGearHash(gearId);
-	if (storedHash == null) return true;
+	const serverHash = await getGearHash(gearId, signal);
 	return storedHash !== serverHash;
 }
 
@@ -32,10 +29,8 @@ export async function runTransmit(
 	seq: number,
 	abortSignal?: AbortSignal
 ): Promise<{ gear: GearData; hash: string } | null> {
-	const rows = await getGearRow(seq);
-	if (!rows) return null;
-	const row = rows[0];
-	if (!row) return null;
+	const [row] = await getGearRow(seq);
+	if (!row) throw new Error('인벤토리에서 아이템을 찾을 수 없어요.');
 
 	const currentGear = extractGearData(row);
 	const gearId = currentGear.id;
@@ -48,6 +43,6 @@ export async function runTransmit(
 
 	if (storedHash === serverHash) return null;
 
-	const success = transmit(currentGear, newGearData);
-	return success ? { gear: newGearData, hash: serverHash } : null;
+	if (!transmit(currentGear, newGearData)) throw new Error('아이템 강화 정보를 옮기지 못했어요.');
+	return { gear: newGearData, hash: serverHash };
 }
