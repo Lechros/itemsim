@@ -1,14 +1,11 @@
 <script lang="ts">
+	import EnchantItemDetail from '#lib/features/gear-enchant-ui/item-detail/EnchantItemDetail.svelte';
+	import EnchantItemStats from '#lib/features/gear-enchant-ui/item-detail/EnchantItemStats.svelte';
 	import { ItemRawIcon } from '#lib/components/icons/index.ts';
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
-	import { BalancedGrid } from '#lib/features/gear-enchant-ui/balanced-grid/index.ts';
-	import FormControl from '#lib/features/gear-enchant-ui/form/FormControl.svelte';
-	import FormItem from '#lib/features/gear-enchant-ui/form/FormItem.svelte';
-	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
 	import { canApplyScroll, type Gear, type Scroll } from '@malib/gear';
-	import { XIcon } from '@lucide/svelte';
 	import ResetSection from '../components/ResetSection.svelte';
 	import ResileSection from '../components/ResileSection.svelte';
 	import { getEtcScrollOptionStrings, getEtcScrolls, getOnlyScrolls } from '../model/etcScroll';
@@ -50,57 +47,29 @@
 <Separator />
 
 {#if selectedScroll}
-	{@const optionStrings = getEtcScrollOptionStrings(selectedScroll)}
-	<FormSection class="gap-3">
-		<!-- Title -->
-		<div class="flex h-9 items-center gap-2">
-			{#if selectedScroll.icon}
-				<ItemRawIcon icon={selectedScroll.icon} />
-			{/if}
-			<div class="text-sm font-medium">{selectedScroll.name}</div>
-			<Button variant="ghost" size="icon" class="ml-auto" onclick={() => (selectedName = null)}>
-				<XIcon />
-			</Button>
-		</div>
-
-		<BalancedGrid
-			items={optionStrings}
-			size={6}
-			class="gap-x-8 gap-y-0.5"
-			classes={{ column: 'gap-y-0.5' }}
-		>
-			{#snippet itemRenderer(strings: [string, string])}
-				<div class="text-sm">
-					<span>{strings[0]}</span>
-					<span class="font-semibold">{strings[1]}</span>
-				</div>
-			{/snippet}
-		</BalancedGrid>
-
-		<FormControl>
+	{@const scroll = selectedScroll}
+	<EnchantItemDetail name={scroll.name} icon={scroll.icon} onDeselect={() => (selectedName = null)}>
+		<EnchantItemStats options={getEtcScrollOptionStrings(scroll)} />
+		{#snippet actions()}
 			<Button
-				onclick={() => applyScroll(gear, selectedScroll!)}
-				disabled={!canApplyScroll(gear, selectedScroll)}
+				size="sm"
+				onclick={() => applyScroll(gear, scroll)}
+				disabled={!canApplyScroll(gear, scroll)}
 			>
-				{selectedScroll.name} 사용하기
+				{scroll.name} 사용하기
 			</Button>
-			{#if !selectedScroll.growth}
+			{#if !scroll.growth}
 				<Button
+					size="sm"
 					variant="outline"
-					onclick={() => applyScroll(gear, selectedScroll!, gear.scrollUpgradeableCount)}
+					onclick={() => applyScroll(gear, scroll, gear.scrollUpgradeableCount)}
 					disabled={!gear.canApplyScroll}
 				>
 					{gear.scrollUpgradeableCount}회 사용
 				</Button>
 			{/if}
-		</FormControl>
-	</FormSection>
-{:else}
-	<FormSection class="bg-muted/50">
-		<FormItem>
-			<p class="text-muted-foreground text-sm font-medium">주문서를 선택해 주세요.</p>
-		</FormItem>
-	</FormSection>
+		{/snippet}
+	</EnchantItemDetail>
 {/if}
 
 {#if onlyScrolls.length === 0}

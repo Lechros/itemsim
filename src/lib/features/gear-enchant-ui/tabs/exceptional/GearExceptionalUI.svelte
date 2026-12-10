@@ -1,11 +1,10 @@
 <script lang="ts">
+	import EnchantItemDetail from '#lib/features/gear-enchant-ui/item-detail/EnchantItemDetail.svelte';
+	import EnchantItemStats from '#lib/features/gear-enchant-ui/item-detail/EnchantItemStats.svelte';
 	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
-	import { ItemRawIcon } from '#lib/components/icons/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import { BalancedGrid } from '#lib/features/gear-enchant-ui/balanced-grid/index.ts';
 	import { getGearOptionGroupedStrings } from '#lib/utils/index.ts';
 	import { Gear } from '@malib/gear';
-	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
 	import FormSection from '../../form/FormSection.svelte';
 	import { getExceptionalHammer } from './model/exceptional';
@@ -16,31 +15,9 @@
 </script>
 
 {#if exceptionalHammer}
-	{@const optionStrings = getGearOptionGroupedStrings(exceptionalHammer.option)}
-	<FormSection class="gap-3">
-		<!-- Title -->
-		<div class="flex h-9 items-center gap-2">
-			{#if exceptionalHammer.icon}
-				<ItemRawIcon icon={exceptionalHammer.icon} />
-			{/if}
-			<div class="text-sm font-medium">{exceptionalHammer.name}</div>
-		</div>
-
-		<BalancedGrid
-			items={optionStrings}
-			size={6}
-			class="gap-x-8 gap-y-0.5"
-			classes={{ column: 'gap-y-0.5' }}
-		>
-			{#snippet itemRenderer(strings: [string, string])}
-				<div class="text-sm">
-					<span>{strings[0]}</span>
-					<span class="font-semibold">{strings[1]}</span>
-				</div>
-			{/snippet}
-		</BalancedGrid>
-
-		<FormControl>
+	<EnchantItemDetail name={exceptionalHammer.name} icon={exceptionalHammer.icon}>
+		<EnchantItemStats options={getGearOptionGroupedStrings(exceptionalHammer.option)} />
+		{#snippet actions()}
 			<Button
 				size="sm"
 				onclick={() => gear.applyExceptional(exceptionalHammer)}
@@ -61,8 +38,8 @@
 			>
 				{gear.exceptionalUpgradeableCount}회 사용
 			</Button>
-		</FormControl>
-	</FormSection>
+		{/snippet}
+	</EnchantItemDetail>
 {:else}
 	<FormSection class="bg-muted/50">
 		<FormItem>

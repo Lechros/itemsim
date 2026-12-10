@@ -73,6 +73,34 @@ test('체크박스로 위대한 소울 검색 필터를 켜고 끈다', async ()
 	);
 });
 
+test('소울을 직접 선택한 뒤 검색 결과가 바뀌거나 검색어를 비워도 선택을 유지한다', async () => {
+	const soul = { id: 2591590, name: '위대한 루시드의 소울', highlight: '' };
+	vi.mocked(getSoulSearch).mockImplementation(async (query) =>
+		query && soul.name.includes(query) ? [soul] : []
+	);
+	vi.mocked(getSoulData).mockResolvedValue({ name: soul.name, option: { attackPower: 3 } });
+	render(SoulEnchantTabHarness, { gear: createGear() });
+	const input = screen.getByPlaceholderText('소울 이름');
+	const close = { name: soul.name + ' 선택 해제' };
+	await fireEvent.input(input, { target: { value: '루시드' } });
+	const entry = await screen.findByText(soul.name);
+	expect(screen.queryByRole('button', close)).not.toBeInTheDocument();
+	expect(getSoulData).not.toHaveBeenCalled();
+	await fireEvent.click(entry);
+	await screen.findByRole('button', close);
+	await fireEvent.input(input, { target: { value: '없는 소울' } });
+	await screen.findByText('검색된 소울이 없어요.');
+	expect(screen.getByRole('button', close)).toBeInTheDocument();
+	await fireEvent.input(input, { target: { value: '루시드' } });
+	await waitFor(() =>
+		expect(screen.getByRole('button', { pressed: true })).toHaveTextContent(soul.name)
+	);
+	await fireEvent.input(input, { target: { value: '' } });
+	await screen.findByText('소울 이름을 입력해 주세요.');
+	await fireEvent.click(screen.getByRole('button', close));
+	expect(screen.queryByRole('button', close)).not.toBeInTheDocument();
+});
+
 test('증폭 활성 상태에서는 체크박스가 체크된 채로 잠긴다', async () => {
 	render(SoulEnchantTabHarness, { gear: createGear(1) });
 	const checkbox = screen.getByRole('checkbox', { name: '위대한 소울만 검색' });
