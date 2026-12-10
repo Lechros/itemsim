@@ -23,7 +23,7 @@
 	},
 	"devDependencies": {
 		"@eslint/compat": "2.1.1",
-		"@lucide/svelte": "1.82.0",
+		"@lucide/svelte": "1.88.0",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-cloudflare": "^9.0.1",
 		"@sveltejs/kit": "^3.4.1",
@@ -37,12 +37,12 @@
 		"@typescript/native": "npm:typescript@7.0.2",
 		"bits-ui": "^2.22.0",
 		"clsx": "^2.1.1",
-		"eslint": "10.15.0",
+		"eslint": "10.16.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
 		"jsdom": "^31.0.1",
 		"mode-watcher": "^1.1.0",
-		"oxfmt": "0.80.0",
+		"oxfmt": "0.81.0",
 		"oxlint": "1.95.0",
 		"svelte": "^5.59.2",
 		"svelte-check": "^4.7.8",
@@ -70,7 +70,7 @@
 		"lz-string": "^1.5.0",
 		"virtua": "^0.56.0"
 	},
-	"packageManager": "pnpm@12.11.2",
+	"packageManager": "pnpm@12.27.0",
 	"imports": {
 		"#lib/*": "./src/lib/*"
 	}
