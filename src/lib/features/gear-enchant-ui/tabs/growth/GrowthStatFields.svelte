@@ -3,7 +3,7 @@
 	import { BalancedGrid } from '#lib/features/gear-enchant-ui/balanced-grid/index.ts';
 	import { getSingleGearOptionStrings } from '#lib/utils/option.ts';
 	import type { GearGrowthOption } from '@malib/gear';
-	import { Minus, Plus } from '@lucide/svelte';
+	import NumberStepper from '#lib/features/gear-enchant-ui/form/NumberStepper.svelte';
 	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
 	import FormLabel from '../../form/FormLabel.svelte';
@@ -36,17 +36,12 @@
 				variant="nested"
 			/>
 			<FormControl>
-				<InputGroup.Root class="w-full min-w-0 sm:w-30">
-					<InputGroup.Addon align="inline-start">
-						<InputGroup.Button
-							size="icon-xs"
-							aria-label={label + ' 감소'}
-							disabled={value <= min}
-							onclick={() => setStat(key, value - 1)}
-						>
-							<Minus />
-						</InputGroup.Button>
-					</InputGroup.Addon>
+				<NumberStepper
+					{label}
+					class="@form-wide/enchant:w-30 w-full min-w-0"
+					decrease={value > min ? () => setStat(key, value - 1) : undefined}
+					increase={value < max ? () => setStat(key, value + 1) : undefined}
+				>
 					<InputGroup.Input
 						id={id + '-' + key}
 						type="number"
@@ -64,17 +59,7 @@
 						}}
 						class="text-center [&::-webkit-inner-spin-button]:appearance-none"
 					/>
-					<InputGroup.Addon align="inline-end">
-						<InputGroup.Button
-							size="icon-xs"
-							aria-label={label + ' 증가'}
-							disabled={value >= max}
-							onclick={() => setStat(key, value + 1)}
-						>
-							<Plus />
-						</InputGroup.Button>
-					</InputGroup.Addon>
-				</InputGroup.Root>
+				</NumberStepper>
 			</FormControl>
 		</FormItem>
 	{/snippet}

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import * as Select from '#lib/components/ui/select/index.ts';
-	import * as Tabs from '#lib/components/ui/tabs/index.ts';
-	import FormControl from '#lib/features/gear-enchant-ui/form/FormControl.svelte';
+	import SegmentedRadioGroup from '#lib/features/gear-enchant-ui/form/SegmentedRadioGroup.svelte';
 	import FormItem from '#lib/features/gear-enchant-ui/form/FormItem.svelte';
 	import FormLabel from '#lib/features/gear-enchant-ui/form/FormLabel.svelte';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
@@ -70,20 +69,17 @@
 </script>
 
 <FormSection>
-	<FormItem>
+	<FormItem wrap>
 		<FormLabel title={gradeLabel} {disabled} />
-		<FormControl>
-			<Tabs.Root bind:value={() => String(grade), (v) => (grade = Number(v))}>
-				<Tabs.List class="w-full">
-					{#each grades.filter(({ value }) => value >= minimumGrade) as { label, value } (value)}
-						<Tabs.Trigger value={String(value)} {disabled}>
-							<PotentialTitle grade={value} />
-							{label}
-						</Tabs.Trigger>
-					{/each}
-				</Tabs.List>
-			</Tabs.Root>
-		</FormControl>
+		<SegmentedRadioGroup
+			label={gradeLabel}
+			options={grades.filter(({ value }) => value >= minimumGrade)}
+			value={grade}
+			onchange={(value: PotentialGrade) => (grade = value)}
+			{disabled}
+		>
+			{#snippet icon(value: PotentialGrade)}<PotentialTitle grade={value} />{/snippet}
+		</SegmentedRadioGroup>
 	</FormItem>
 </FormSection>
 

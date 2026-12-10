@@ -4,9 +4,9 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
 	import * as Select from '#lib/components/ui/select/index.ts';
-	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import SegmentedRadioGroup from '#lib/features/gear-enchant-ui/form/SegmentedRadioGroup.svelte';
 	import { Gear } from '@malib/gear';
-	import { Minus, Plus } from '@lucide/svelte';
+	import NumberStepper from '#lib/features/gear-enchant-ui/form/NumberStepper.svelte';
 	import { toast } from 'svelte-sonner';
 	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
@@ -16,7 +16,6 @@
 	import { isShapeChangeableGear } from './model/anvil';
 	import {
 		cuttableTypes,
-		setCuttableCount,
 		setTotalCuttableCount,
 		totalCuttableCounts,
 		validateCuttableCount
@@ -27,15 +26,22 @@
 
 	let { gear }: { gear: Gear } = $props();
 
-	let cuttableCount = $state(gear.data.attributes.cuttableCount);
-	let cuttableCountError = $derived(validateCuttableCount(gear, cuttableCount));
+	const savedCuts = $derived(gear.attributes.cuttableCount ?? 0);
+	let cuttableCount: number | undefined = $derived(savedCuts);
+	const maxCuts = $derived(gear.attributes.totalCuttableCount);
+	const cuttableCountError = $derived(
+		maxCuts === undefined ? undefined : validateCuttableCount(maxCuts, cuttableCount)
+	);
+
+	function editCuttableCount(value: number | undefined) {
+		cuttableCount = value;
+		if (maxCuts !== undefined && value !== undefined && !validateCuttableCount(maxCuts, value)) {
+			gear.data.attributes.cuttableCount = value;
+		}
+	}
 
 	let itemTag = $state(gear.itemTag);
 	let itemTagError = $state<string | undefined>(undefined);
-
-	$effect(() => {
-		setCuttableCount(gear, cuttableCount);
-	});
 
 	const canIncreaseLevelIncrease = $derived(80 <= gear.req.level && gear.req.level <= 110);
 	const canShapeChange = $derived(isShapeChangeableGear(gear));
@@ -108,93 +114,58 @@
 			</FormControl>
 		</FormItem>
 		{#if gear.attributes.cuttable}
-			<FormItem>
+			<FormItem wrap>
 				<FormLabel title="최대 가위 사용 횟수" variant="nested" />
-				<FormControl>
-					<Tabs.Root
-						bind:value={
-							() =>
-								gear.attributes.totalCuttableCount === undefined
-									? 'none'
-									: String(gear.attributes.totalCuttableCount),
-							(v) => {
-								setTotalCuttableCount(gear, v === 'none' ? undefined : Number(v));
-								cuttableCount = gear.data.attributes.cuttableCount;
-							}
-						}
-					>
-						<Tabs.List class="w-full">
-							{#each totalCuttableCounts as count (count.value)}
-								<Tabs.Trigger
-									value={count.value === undefined ? 'none' : String(count.value)}
-									class="px-3"
-								>
-									{count.label}
-								</Tabs.Trigger>
-							{/each}
-						</Tabs.List>
-					</Tabs.Root>
-				</FormControl>
+				<SegmentedRadioGroup
+					label="최대 가위 사용 횟수"
+					options={totalCuttableCounts}
+					value={maxCuts}
+					onchange={(count: number | undefined) => {
+						setTotalCuttableCount(gear, count);
+						cuttableCount = count;
+					}}
+				/>
 			</FormItem>
-			{#if gear.attributes.totalCuttableCount}
-				<FormItem>
-					<FormLabel title="가위 사용 잔여 횟수" variant="nested" />
-					<FormControl>
-						<InputGroup.Root class="sm:w-28">
-							<InputGroup.Addon align="inline-start">
-								<InputGroup.Button
-									aria-label="가위 사용 잔여 횟수 감소"
-									title="가위 사용 잔여 횟수 감소"
-									size="icon-xs"
-									disabled={cuttableCount === undefined || cuttableCount === 0}
-									onclick={() => {
-										if (cuttableCount === undefined || cuttableCount === 0) return;
-										cuttableCount--;
-									}}
-								>
-									<Minus />
-								</InputGroup.Button>
-							</InputGroup.Addon>
-							<InputGroup.Input
-								min={0}
-								max={gear.attributes.totalCuttableCount}
-								bind:value={cuttableCount}
-								disabled={gear.attributes.totalCuttableCount === undefined}
-								aria-invalid={cuttableCountError !== undefined}
-								id="cuttableCount"
-								class="text-center"
-							/>
-							{#if cuttableCountError}
-								<p class="text-destructive w-full text-right text-sm">{cuttableCountError}</p>
-							{/if}
-							<InputGroup.Addon align="inline-end">
-								<InputGroup.Button
-									aria-label="가위 사용 잔여 횟수 증가"
-									title="가위 사용 잔여 횟수 증가"
-									size="icon-xs"
-									disabled={cuttableCount === undefined ||
-										cuttableCount === gear.attributes.totalCuttableCount}
-									onclick={() => {
-										if (
-											cuttableCount === undefined ||
-											cuttableCount === gear.attributes.totalCuttableCount
-										)
-											return;
-										cuttableCount++;
-									}}
-								>
-									<Plus />
-								</InputGroup.Button>
-							</InputGroup.Addon>
-						</InputGroup.Root>
-					</FormControl>
-				</FormItem>
+			{#if maxCuts}
+				<div class="grid gap-1">
+					<FormItem>
+						<FormLabel title="가위 사용 잔여 횟수" variant="nested" for="cuttableCount" />
+						<FormControl>
+							<NumberStepper
+								label="가위 사용 잔여 횟수"
+								class="@form-wide/enchant:w-28"
+								decrease={savedCuts > 0 ? () => editCuttableCount(savedCuts - 1) : undefined}
+								increase={savedCuts < maxCuts ? () => editCuttableCount(savedCuts + 1) : undefined}
+							>
+								<InputGroup.Input
+									id="cuttableCount"
+									type="number"
+									min={0}
+									max={maxCuts}
+									step={1}
+									bind:value={() => cuttableCount, editCuttableCount}
+									aria-invalid={!!cuttableCountError}
+									aria-describedby={cuttableCountError ? 'cuttableCountError' : undefined}
+									class="text-center [&::-webkit-inner-spin-button]:appearance-none"
+								/>
+							</NumberStepper>
+						</FormControl>
+					</FormItem>
+					{#if cuttableCountError}
+						<p
+							id="cuttableCountError"
+							class="text-destructive @form-wide/enchant:text-right text-sm"
+						>
+							{cuttableCountError}
+						</p>
+					{/if}
+				</div>
 			{/if}
 		{/if}
 	</FormSection>
 
 	<FormSection>
-		<FormItem>
+		<FormItem wrap>
 			<FormLabel
 				title="착용 레벨 증가"
 				description={canIncreaseLevelIncrease
@@ -202,25 +173,13 @@
 					: '이 아이템에는 적용할 수 없어요.'}
 				disabled={!canIncreaseLevelIncrease}
 			/>
-			<FormControl>
-				<Tabs.Root
-					bind:value={
-						() => String(gear.req.levelIncrease), (v) => (gear.data.req.levelIncrease = Number(v))
-					}
-				>
-					<Tabs.List class="w-full">
-						{#each reqLevelIncreases as reqLevelIncrease (reqLevelIncrease.value)}
-							<Tabs.Trigger
-								value={String(reqLevelIncrease.value)}
-								disabled={!canIncreaseLevelIncrease}
-								class="px-3"
-							>
-								{reqLevelIncrease.label}
-							</Tabs.Trigger>
-						{/each}
-					</Tabs.List>
-				</Tabs.Root>
-			</FormControl>
+			<SegmentedRadioGroup
+				label="착용 레벨 증가"
+				options={reqLevelIncreases}
+				value={gear.req.levelIncrease}
+				onchange={(value: number) => (gear.data.req.levelIncrease = value)}
+				disabled={!canIncreaseLevelIncrease}
+			/>
 		</FormItem>
 	</FormSection>
 
@@ -229,22 +188,23 @@
 			<FormLabel title="이름 새기기" for="itemTag" />
 			<FormControl>
 				<div class="flex flex-col gap-2">
-					<div class="flex flex-col items-end gap-1">
+					<div class="@form-wide/enchant:items-end flex flex-col gap-1">
 						<Input
 							type="text"
 							id="itemTag"
 							bind:ref={inputRef}
 							bind:value={itemTag}
 							aria-invalid={itemTagError !== undefined}
+							aria-describedby={itemTagError ? 'itemTagError' : undefined}
 							oninput={() => (itemTagError = undefined)}
 							placeholder="캐릭터 이름"
-							class="sm:w-48"
+							class="@form-wide/enchant:w-48"
 						/>
 						{#if itemTagError}
-							<p class="text-destructive text-sm">{itemTagError}</p>
+							<p id="itemTagError" class="text-destructive text-sm">{itemTagError}</p>
 						{/if}
 					</div>
-					<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+					<FormControl buttons>
 						<Button
 							variant="outline"
 							size="sm"
@@ -274,6 +234,7 @@
 								itemTagError = undefined;
 								if (gear.itemTag !== undefined) {
 									gear.itemTag = undefined;
+									itemTag = undefined;
 									toast.success('이름 새기기를 제거했어요.', {
 										position: 'top-center',
 										duration: 2000
@@ -283,21 +244,21 @@
 						>
 							지우기
 						</Button>
-					</div>
+					</FormControl>
 				</div>
 			</FormControl>
 		</FormItem>
 	</FormSection>
 
 	<FormSection>
-		<FormItem>
+		<FormItem wrap>
 			<FormLabel
 				title="신비의 모루"
 				description={canShapeChange
 					? '아이템의 외형을 설정하거나 되돌릴 수 있어요.'
 					: '이 아이템의 외형은 변경할 수 없어요.'}
 			/>
-			<FormControl>
+			<FormControl buttons>
 				<Dialog.Root>
 					<Dialog.Trigger
 						class={buttonVariants({ variant: 'outline', size: 'sm' })}

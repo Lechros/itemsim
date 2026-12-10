@@ -5,7 +5,8 @@
 	import { Gear, PotentialGrade, type PotentialData } from '@malib/gear';
 	import GearPotentialUiBase from '../../potential/components/GearPotentialUIBase.svelte';
 	import { getGradeSoulPotentialDatas } from '../../potential/model/potential';
-	import { CircleAlert, Minus, Plus } from '@lucide/svelte';
+	import { CircleAlert } from '@lucide/svelte';
+	import NumberStepper from '#lib/features/gear-enchant-ui/form/NumberStepper.svelte';
 	import FormControl from '../../../form/FormControl.svelte';
 	import FormItem from '../../../form/FormItem.svelte';
 	import FormLabel from '../../../form/FormLabel.svelte';
@@ -59,17 +60,16 @@
 	<FormItem>
 		<FormLabel title="소울 증폭 단계 설정" disabled={!gear.supportsSoulAmplification} />
 		<FormControl>
-			<InputGroup.Root class="sm:w-28">
-				<InputGroup.Addon align="inline-start">
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="소울 증폭 단계 감소"
-						disabled={!gear.soulAmplificationActive}
-						onclick={() => setSoulAmplification(gear, gear.soulAmplificationLevel - 1)}
-					>
-						<Minus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
+			<NumberStepper
+				label="소울 증폭 단계"
+				class="@form-wide/enchant:w-28"
+				decrease={gear.soulAmplificationActive
+					? () => setSoulAmplification(gear, gear.soulAmplificationLevel - 1)
+					: undefined}
+				increase={gear.canApplySoulAmplification
+					? () => setSoulAmplification(gear, gear.soulAmplificationLevel + 1)
+					: undefined}
+			>
 				<InputGroup.Input
 					type="number"
 					min={0}
@@ -82,17 +82,7 @@
 					}
 					class="text-center [&::-webkit-inner-spin-button]:appearance-none"
 				/>
-				<InputGroup.Addon align="inline-end">
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="소울 증폭 단계 증가"
-						disabled={!gear.canApplySoulAmplification}
-						onclick={() => setSoulAmplification(gear, gear.soulAmplificationLevel + 1)}
-					>
-						<Plus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
+			</NumberStepper>
 		</FormControl>
 	</FormItem>
 	<FormItem>
