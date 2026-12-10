@@ -1,7 +1,0 @@
-{
-	"extends": "./tsconfig.json",
-	"include": [
-		"${configDir}/src/lib/gear/export-helper.ts",
-		"${configDir}/src/lib/gear/export/parse.ts"
-	]
-}
