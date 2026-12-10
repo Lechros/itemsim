@@ -7,7 +7,6 @@
 		getGearSearch,
 		type SearchGearSummary
 	} from '#lib/api/index.ts';
-	import { Highlight } from '#lib/components/highlight/index.ts';
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { SelectListItem, SelectListVirtualizer } from '#lib/components/select-list/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
@@ -143,17 +142,14 @@
 				>
 					{#snippet children(item: SearchGearSummary)}
 						<SelectListItem
-							class="rounded-none pl-4"
+							class="gap-3 rounded-none pl-4"
 							value={String(item.id)}
+							label={item.name}
+							highlight={item.highlight}
 							onSelect={() => selected.add(item)}
 							onDeselect={() => selected.delete(item)}
 						>
-							<div class="flex items-center gap-3">
-								<GearIcon icon={item.icon} />
-								<div>
-									<Highlight text={item.name} highlight={item.highlight} />
-								</div>
-							</div>
+							<GearIcon icon={item.icon} />
 						</SelectListItem>
 					{/snippet}
 				</SelectListVirtualizer>
@@ -199,17 +195,19 @@
 										style="height: calc(min(calc(80vh - 242px), {selected.count * 48}px));"
 									>
 										{#each selected.gears as gear (gear.id)}
-											<div
-												class="flex h-12 items-center justify-between border-b px-1 last:border-b-0"
-											>
-												<div class="flex items-center gap-3">
+											<div class="flex h-12 items-center gap-2 border-b px-1 last:border-b-0">
+												<div class="flex min-w-0 flex-1 items-center gap-3">
 													<GearIcon icon={gear.icon} />
-													<span class="text-sm font-medium">{gear.name}</span>
+													<span
+														class="min-w-0 flex-1 truncate text-sm font-medium"
+														title={gear.name}>{gear.name}</span
+													>
 												</div>
 												<Button
 													variant="ghost"
 													size="icon"
 													class="text-muted-foreground"
+													aria-label="{gear.name} 제외"
 													onclick={() => selected.delete(gear)}
 												>
 													<TrashIcon />

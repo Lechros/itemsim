@@ -28,7 +28,7 @@
 		<div class="flex items-center">
 			<UIImage2 image="soulNormal" />
 			<Spacer width={4} />
-			<DetailText value="소울 : {gear.soul.name}" />
+			<DetailText value="소울 : {gear.soul.name}" maxWidth={281} />
 		</div>
 		<DetailText value={getSoulOptionString(gear.soul.option, gear.soulBaseOption)} class="-ml-px" />
 		<Spacer height={4} />

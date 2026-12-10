@@ -48,7 +48,7 @@
 				<FormLabel title="툴팁 버전" />
 				<FormControl>
 					<Select.Root type="single" bind:value={settingsStore.tooltipVersion}>
-						<Select.Trigger class="w-full sm:w-40">
+						<Select.Trigger class="@form-wide/enchant:w-40 w-full">
 							{tooltipVersions.find((version) => version.value === settingsStore.tooltipVersion)
 								?.label}
 						</Select.Trigger>

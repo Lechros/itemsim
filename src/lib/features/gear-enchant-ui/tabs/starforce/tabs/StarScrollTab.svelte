@@ -29,9 +29,9 @@
 	<FormItem>
 		<FormLabel title="일반 장비 강화" />
 	</FormItem>
-	<FormItem>
+	<FormItem wrap>
 		<FormLabel title="강화 적용" variant="nested" />
-		<FormControl>
+		<FormControl buttons>
 			{#each [1, 5] as star (star)}
 				<Button
 					variant="outline"
@@ -57,9 +57,9 @@
 			</div>
 		</FormControl>
 	</FormItem>
-	<FormItem>
+	<FormItem wrap>
 		<FormLabel title="강화 적용" variant="nested" />
-		<FormControl>
+		<FormControl buttons>
 			{#each [1, 5] as star (star)}
 				<Button
 					variant="outline"

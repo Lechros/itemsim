@@ -1,7 +1,7 @@
 <script lang="ts">
+	import EnchantItemDetail from '#lib/features/gear-enchant-ui/item-detail/EnchantItemDetail.svelte';
 	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import { getSoulData, getSoulSearch, type SearchSoulSummary } from '#lib/api/index.ts';
-	import { Highlight } from '#lib/components/highlight/index.ts';
 	import { ItemRawIcon } from '#lib/components/icons/index.ts';
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -13,7 +13,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { Gear, type SoulOption } from '@malib/gear';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { SearchIcon, XIcon } from '@lucide/svelte';
+	import { SearchIcon } from '@lucide/svelte';
 	import FormControl from '../../../form/FormControl.svelte';
 	import FormItem from '../../../form/FormItem.svelte';
 	import FormLabel from '../../../form/FormLabel.svelte';
@@ -48,7 +48,7 @@
 			selectedIndex = 0;
 		}
 
-		if (!searchQuery.trim()) {
+		if (!searchQuery.trim() || search.isError) {
 			results = undefined;
 		} else if (search.data) {
 			results = search.data;
@@ -158,13 +158,12 @@
 		{#snippet children(soulSummary: SearchSoulSummary)}
 			<SelectListItem
 				value={String(soulSummary.id)}
+				label={soulSummary.name}
+				highlight={soulSummary.highlight}
 				class="rounded-none ps-4"
 				onSelect={() => selectSoulSummary(soulSummary)}
 			>
 				<ItemRawIcon icon={String(soulSummary.id)} />
-				<div>
-					<Highlight text={soulSummary.name} highlight={soulSummary.highlight} />
-				</div>
 			</SelectListItem>
 		{/snippet}
 	</SelectList>
@@ -177,15 +176,12 @@
 <Separator />
 
 {#if selectedSummary}
-	<FormSection class="gap-3">
-		<!-- Title -->
-		<div class="flex h-9 items-center gap-2">
-			<ItemRawIcon icon={String(selectedSummary.id)} />
-			<div class="text-sm font-medium">{selectedSummary.name}</div>
-			<Button variant="ghost" size="icon" class="ml-auto" onclick={() => (selectedSummary = null)}>
-				<XIcon />
-			</Button>
-		</div>
+	{@const name = selectedSummary.name}
+	<EnchantItemDetail
+		{name}
+		icon={String(selectedSummary.id)}
+		onDeselect={() => (selectedSummary = null)}
+	>
 		{#if detail.isPending}
 			<p class="text-muted-foreground flex h-8 items-center text-sm">
 				소울 정보를 불러오고 있어요.
@@ -198,7 +194,7 @@
 				type="single"
 				bind:value={() => String(selectedIndex), (v) => (selectedIndex = Number(v))}
 			>
-				<Select.Trigger class="w-full sm:w-60" size="sm">
+				<Select.Trigger class="@form-wide/enchant:w-60 w-full" size="sm">
 					{getSoulOptionString(selectedSoul.option)}
 				</Select.Trigger>
 				<Select.Content>
@@ -216,8 +212,7 @@
 				</div>
 			</div>
 		{/if}
-
-		<FormControl>
+		{#snippet actions()}
 			<Button
 				variant="default"
 				size="sm"
@@ -233,25 +228,19 @@
 				{#if !gear.soulEnchanted}
 					소울 웨폰으로 변환 및 소울 부여
 				{:else if gear.soul}
-					{josa(selectedSummary.name, '으로/로')} 변경
+					{josa(name, '으로/로')} 변경
 				{:else}
-					{selectedSummary.name} 부여
+					{name} 부여
 				{/if}
 			</Button>
-		</FormControl>
-	</FormSection>
-{:else}
-	<FormSection class="bg-muted/50">
-		<FormItem>
-			<p class="text-muted-foreground text-sm font-medium">부여할 소울을 선택해 주세요.</p>
-		</FormItem>
-	</FormSection>
+		{/snippet}
+	</EnchantItemDetail>
 {/if}
 
 <FormSection>
-	<FormItem>
+	<FormItem wrap>
 		<FormLabel title="소울 관리" />
-		<FormControl>
+		<FormControl buttons>
 			<Button
 				variant="danger"
 				size="sm"

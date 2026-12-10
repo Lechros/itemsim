@@ -2,7 +2,7 @@
 	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
 	import { Slider } from '#lib/components/ui/slider/index.ts';
 	import type { Gear, GearGrowthOption } from '@malib/gear';
-	import { Minus, Plus } from '@lucide/svelte';
+	import NumberStepper from '#lib/features/gear-enchant-ui/form/NumberStepper.svelte';
 	import FormControl from '../../form/FormControl.svelte';
 	import FormItem from '../../form/FormItem.svelte';
 	import FormLabel from '../../form/FormLabel.svelte';
@@ -59,17 +59,12 @@
 	<FormItem>
 		<FormLabel title="성장 레벨 설정" for={id} disabled={maxLevel === 1} />
 		<FormControl>
-			<InputGroup.Root class="sm:w-28">
-				<InputGroup.Addon align="inline-start">
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="성장 레벨 감소"
-						disabled={level <= 1}
-						onclick={() => selectLevel(level - 1)}
-					>
-						<Minus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
+			<NumberStepper
+				label="성장 레벨"
+				class="@form-wide/enchant:w-28"
+				decrease={level > 1 ? () => selectLevel(level - 1) : undefined}
+				increase={level < maxLevel ? () => selectLevel(level + 1) : undefined}
+			>
 				<InputGroup.Input
 					{id}
 					type="number"
@@ -84,17 +79,7 @@
 					}}
 					class="text-center [&::-webkit-inner-spin-button]:appearance-none"
 				/>
-				<InputGroup.Addon align="inline-end">
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="성장 레벨 증가"
-						disabled={level >= maxLevel}
-						onclick={() => selectLevel(level + 1)}
-					>
-						<Plus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
+			</NumberStepper>
 		</FormControl>
 	</FormItem>
 	<FormItem>
@@ -115,17 +100,13 @@
 	<FormItem>
 		<FormLabel title="성장 경험치 설정" for={id + '-exp'} disabled={max} />
 		<FormControl>
-			<InputGroup.Root class="sm:w-32">
-				<InputGroup.Addon align="inline-start">
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="성장 경험치 감소"
-						disabled={max || experience <= 0}
-						onclick={() => setExperience(experience - 1)}
-					>
-						<Minus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
+			<NumberStepper
+				label="성장 경험치"
+				class="@form-wide/enchant:w-32"
+				unit="%"
+				decrease={!max && experience > 0 ? () => setExperience(experience - 1) : undefined}
+				increase={!max && experience < 100 ? () => setExperience(experience + 1) : undefined}
+			>
 				<InputGroup.Input
 					id={id + '-exp'}
 					type="number"
@@ -140,18 +121,7 @@
 					}}
 					class="text-center [&::-webkit-inner-spin-button]:appearance-none"
 				/>
-				<InputGroup.Addon align="inline-end">
-					<InputGroup.Text>%</InputGroup.Text>
-					<InputGroup.Button
-						size="icon-xs"
-						aria-label="성장 경험치 증가"
-						disabled={max || experience >= 100}
-						onclick={() => setExperience(experience + 1)}
-					>
-						<Plus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
+			</NumberStepper>
 		</FormControl>
 	</FormItem>
 	<FormItem>

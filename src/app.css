@@ -2,6 +2,10 @@
 
 @import 'tw-animate-css';
 
+@theme {
+	--container-form-wide: 27rem;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

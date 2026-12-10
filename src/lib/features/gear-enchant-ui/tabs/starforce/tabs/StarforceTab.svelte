@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Alert from '#lib/components/ui/alert/index.ts';
-	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
 	import * as Select from '#lib/components/ui/select/index.ts';
 	import { Slider } from '#lib/components/ui/slider/index.ts';
@@ -10,8 +10,8 @@
 	import FormLabel from '#lib/features/gear-enchant-ui/form/FormLabel.svelte';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
 	import { Gear } from '@malib/gear';
-	import { Tabs } from 'bits-ui';
-	import { CircleAlert, Minus, Plus } from '@lucide/svelte';
+	import NumberStepper from '#lib/features/gear-enchant-ui/form/NumberStepper.svelte';
+	import { CircleAlert } from '@lucide/svelte';
 	import {
 		addStarforce,
 		canAddStarforce,
@@ -73,21 +73,20 @@
 
 <FormSection class="gap-6">
 	<FormItem>
-		<FormLabel title="스타포스 단계 설정" disabled={gear.starScroll} />
+		<FormLabel for="starforce-level" title="스타포스 단계 설정" disabled={gear.starScroll} />
 		<FormControl>
-			<InputGroup.Root class="sm:w-28">
-				<InputGroup.Addon align="inline-start">
-					<InputGroup.Button
-						size="icon-xs"
-						disabled={gear.starScroll || !canRemoveStarforce(gear, 1)}
-						onclick={() => {
-							removeStarforce(gear, 1, ignoreMaxStar);
-						}}
-					>
-						<Minus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
+			<NumberStepper
+				label="스타포스 단계"
+				class="@form-wide/enchant:w-28"
+				decrease={!gear.starScroll && canRemoveStarforce(gear, 1)
+					? () => removeStarforce(gear, 1, ignoreMaxStar)
+					: undefined}
+				increase={!gear.starScroll && canAddStarforce(gear, 1, ignoreMaxStar)
+					? () => addStarforce(gear, 1, ignoreMaxStar)
+					: undefined}
+			>
 				<InputGroup.Input
+					id="starforce-level"
 					type="number"
 					min={0}
 					max={implicitMaxStar}
@@ -95,20 +94,12 @@
 					bind:value={() => gear.star, (value) => setStarforce(gear, value, ignoreMaxStar)}
 					class="text-center [&::-webkit-inner-spin-button]:appearance-none"
 				/>
-				<InputGroup.Addon align="inline-end">
-					<InputGroup.Button
-						size="icon-xs"
-						disabled={gear.starScroll || !canAddStarforce(gear, 1, ignoreMaxStar)}
-						onclick={() => addStarforce(gear, 1, ignoreMaxStar)}
-					>
-						<Plus />
-					</InputGroup.Button>
-				</InputGroup.Addon>
-			</InputGroup.Root>
+			</NumberStepper>
 		</FormControl>
 	</FormItem>
 	<FormItem>
 		<Slider
+			aria-label="스타포스 단계"
 			type="single"
 			class="mb-1"
 			disabled={gear.starScroll}
@@ -120,16 +111,15 @@
 	</FormItem>
 </FormSection>
 <FormSection>
-	<FormItem class="sm:flex-col sm:items-start">
+	<FormItem class="@form-wide/enchant:flex-col @form-wide/enchant:items-start">
 		<FormLabel title="프리셋" disabled={gear.starScroll} />
 		<FormControl>
-			<!-- mobile: select -->
 			<Select.Root
 				type="single"
 				value={String(gear.star)}
 				onValueChange={(value) => setStarforce(gear, Number(value), ignoreMaxStar)}
 			>
-				<Select.Trigger class="w-full sm:hidden" disabled={gear.starScroll}>
+				<Select.Trigger class="@form-wide/enchant:hidden w-full" disabled={gear.starScroll}>
 					{gear.star}성
 				</Select.Trigger>
 				<Select.Content>
@@ -141,26 +131,18 @@
 				</Select.Content>
 			</Select.Root>
 
-			<!-- sm: buttons -->
-			<Tabs.Root
-				value={String(gear.star)}
-				onValueChange={(value) => setStarforce(gear, Number(value), ignoreMaxStar)}
-			>
-				<Tabs.List class="hidden flex-row gap-1 sm:flex">
-					{#each getPresets() as preset (preset)}
-						<Tabs.Trigger
-							class={buttonVariants({
-								variant: preset === gear.star ? 'default' : 'ghost',
-								size: 'sm'
-							})}
-							disabled={gear.starScroll}
-							value={String(preset)}
-						>
-							{preset}성
-						</Tabs.Trigger>
-					{/each}
-				</Tabs.List>
-			</Tabs.Root>
+			<div class="@form-wide/enchant:flex hidden flex-wrap gap-1">
+				{#each getPresets() as preset (preset)}
+					<Button
+						variant={preset === gear.star ? 'default' : 'ghost'}
+						size="sm"
+						disabled={gear.starScroll}
+						onclick={() => setStarforce(gear, preset, ignoreMaxStar)}
+					>
+						{preset}성
+					</Button>
+				{/each}
+			</div>
 		</FormControl>
 	</FormItem>
 </FormSection>

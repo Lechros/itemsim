@@ -16,7 +16,7 @@
 	const invisible = $derived(origin === undefined);
 </script>
 
-<div class="h-8 w-8" style="scale: {scale}">
+<div class="h-8 w-8 shrink-0" style="scale: {scale}">
 	<img
 		{src}
 		{alt}
