@@ -282,8 +282,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       ttsc:
-        specifier: 0.38.1
-        version: 0.38.1(typescript@6.0.3)
+        specifier: 0.39.3
+        version: 0.39.3(typescript@6.0.3)
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -292,7 +292,7 @@ importers:
         version: 6.0.3
       typia:
         specifier: ^15.5.0
-        version: 15.5.0(ttsc@0.38.1(typescript@6.0.3))
+        version: 15.5.0(ttsc@0.39.3(typescript@6.0.3))
       vaul-svelte:
         specifier: 1.0.0-next.7
         version: 1.0.0-next.7(svelte@5.59.2(@typescript-eslint/types@8.74.0))
@@ -1413,38 +1413,38 @@ packages:
       vitest:
         optional: true
 
-  '@ttsc/darwin-arm64@0.38.1':
-    resolution: {integrity: sha512-usyiM7zaanL/I+nKB1tb9xV4rAQ/qFsvBNsLOX1h0C03kV1aOg0wSkMYrSEqPS+zzxwsp6R6CkmkKgehCNSJAA==}
+  '@ttsc/darwin-arm64@0.39.3':
+    resolution: {integrity: sha512-6KNv/hxhRE47HMqruiv1uoKDY7gGH1OlftNRtxlJR4yltt9UcneK6SaFZi5D63yL3vJUd3mjKDeF4oiqcvOrMw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@ttsc/darwin-x64@0.38.1':
-    resolution: {integrity: sha512-F0Y25413CWKZuV5y1POEyU/HaOOhURWAuo5CY2LzZSU5J0FYlVUex+Sh7PUFAHTZOqdm4IshaN6rH6Pm/giuPg==}
+  '@ttsc/darwin-x64@0.39.3':
+    resolution: {integrity: sha512-PXx+oGUYSqr4m5xoFaZNJ/1JehAc7nKhUlu7OSR8HW7d+ksCDbKi7mcSbQE56d5qYXsrZ0qCzvyy1IBRvyKgzw==}
     cpu: [x64]
     os: [darwin]
 
-  '@ttsc/linux-arm64@0.38.1':
-    resolution: {integrity: sha512-i5+l2pIPc4TWlA2gAemn2+TmhyXm86cGp8Apsnb7JD0pbC26m8+nbcTyaj1Cyb0OlZ/JJcU18GpZqsaBR4FYDg==}
+  '@ttsc/linux-arm64@0.39.3':
+    resolution: {integrity: sha512-v2Z68j21hJKaemYBevy3Ac3nbq7VdvxWzAv8p+RsYzvPSX3/WQISifGbGDbyGcrQR3H9BkI9mIsz88x1dYP5yw==}
     cpu: [arm64]
     os: [linux]
 
-  '@ttsc/linux-arm@0.38.1':
-    resolution: {integrity: sha512-BP1diOEipgsC8UsiYcBQr7v1aeorHNXcgZJkk3kkiFTMLfCSXz45rY5UST9eSmxpvoAHQ3AURi6+xc+xxaSpZQ==}
+  '@ttsc/linux-arm@0.39.3':
+    resolution: {integrity: sha512-S4FVh2CtzUuhgrl7vklR5tq12aVCX95Ul/hqhIZA7oSggUkf4fsn21qvDe9mmtJVR9bnCRHi1TQnnLt/0QhyFw==}
     cpu: [arm]
     os: [linux]
 
-  '@ttsc/linux-x64@0.38.1':
-    resolution: {integrity: sha512-tTngeBaQKKkxZ+I/wV4IFxQtRfCQLc386qJ3UifaVA+mN77uLgO99gyeHQUp94bFkMxLvO6SF3A2APQx02OFSg==}
+  '@ttsc/linux-x64@0.39.3':
+    resolution: {integrity: sha512-pmZEsI9XMxQ7raoDEJZFdfpPkK/XBRtlM3EbtAVgN2z6jK34dZKBMIVqxsEfdejEosSIjL3sRBF/sNPMD/d6AA==}
     cpu: [x64]
     os: [linux]
 
-  '@ttsc/win32-arm64@0.38.1':
-    resolution: {integrity: sha512-ezleWFGEhcUcExARobykkSz+oovh9ua+Jco/O8hh6A9BZRkvNE289VO5QIngmXATXpRwBMHr6GJGef46PSAzUA==}
+  '@ttsc/win32-arm64@0.39.3':
+    resolution: {integrity: sha512-s0yToPeo0Icxq3+Jbl/qodQ0diQzFAS/dY4aUEvfrIAblxA53ffNttkOuAX3vEA1UvofrFF0Uu21Vjnrf6GZGQ==}
     cpu: [arm64]
     os: [win32]
 
-  '@ttsc/win32-x64@0.38.1':
-    resolution: {integrity: sha512-eRdW8XNmAJcTfGE5URF2loL/tBo/P+tvzkr3LuUCa6QLWdXHV89MWTgY1LToT6FS/yYHSAtRcx2nZwu2OdZlzw==}
+  '@ttsc/win32-x64@0.39.3':
+    resolution: {integrity: sha512-G+k0ZhCiuiS7kR0jwMk2560fQEd82UhRsnP4M3Tyeqmb3QHmBy6d/8CvaTuPfG8MC4rH9q9RggXiYFs2DbHqZA==}
     cpu: [x64]
     os: [win32]
 
@@ -2696,8 +2696,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  ttsc@0.38.1:
-    resolution: {integrity: sha512-Lhrq1X61ddIE4QDj3y+MECfnF34se3VqsTkpilbqfr56rmqY8vfw18d01Pe0gry8HdJmXVHJcY4KQKb9OtN1yg==}
+  ttsc@0.39.3:
+    resolution: {integrity: sha512-zVpKWoQdfJf130T57VPbq2ddMcjgwjDMhbECsPrwN0YKRnQTCzUFe4474oWr1SPPGX1AqU272XZ1DIZ28KzYEw==}
     engines: {node: '>=22.15.0'}
     hasBin: true
     peerDependencies:
@@ -3730,25 +3730,25 @@ snapshots:
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)
       vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))
 
-  '@ttsc/darwin-arm64@0.38.1':
+  '@ttsc/darwin-arm64@0.39.3':
     optional: true
 
-  '@ttsc/darwin-x64@0.38.1':
+  '@ttsc/darwin-x64@0.39.3':
     optional: true
 
-  '@ttsc/linux-arm64@0.38.1':
+  '@ttsc/linux-arm64@0.39.3':
     optional: true
 
-  '@ttsc/linux-arm@0.38.1':
+  '@ttsc/linux-arm@0.39.3':
     optional: true
 
-  '@ttsc/linux-x64@0.38.1':
+  '@ttsc/linux-x64@0.39.3':
     optional: true
 
-  '@ttsc/win32-arm64@0.38.1':
+  '@ttsc/win32-arm64@0.39.3':
     optional: true
 
-  '@ttsc/win32-x64@0.38.1':
+  '@ttsc/win32-x64@0.39.3':
     optional: true
 
   '@types/aria-query@5.0.4': {}
@@ -4961,19 +4961,19 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
-  ttsc@0.38.1(typescript@6.0.3):
+  ttsc@0.39.3(typescript@6.0.3):
     dependencies:
       acorn: 8.16.0
       cjs-module-lexer: 2.2.1
       typescript: 6.0.3
     optionalDependencies:
-      '@ttsc/darwin-arm64': 0.38.1
-      '@ttsc/darwin-x64': 0.38.1
-      '@ttsc/linux-arm': 0.38.1
-      '@ttsc/linux-arm64': 0.38.1
-      '@ttsc/linux-x64': 0.38.1
-      '@ttsc/win32-arm64': 0.38.1
-      '@ttsc/win32-x64': 0.38.1
+      '@ttsc/darwin-arm64': 0.39.3
+      '@ttsc/darwin-x64': 0.39.3
+      '@ttsc/linux-arm': 0.39.3
+      '@ttsc/linux-arm64': 0.39.3
+      '@ttsc/linux-x64': 0.39.3
+      '@ttsc/win32-arm64': 0.39.3
+      '@ttsc/win32-x64': 0.39.3
       fsevents: 2.3.3
 
   tw-animate-css@1.4.0: {}
@@ -5007,13 +5007,13 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  typia@15.5.0(ttsc@0.38.1(typescript@6.0.3)):
+  typia@15.5.0(ttsc@0.39.3(typescript@6.0.3)):
     dependencies:
       '@typia/interface': 15.5.0
       '@typia/utils': 15.5.0
       randexp: 0.5.3
     optionalDependencies:
-      ttsc: 0.38.1(typescript@6.0.3)
+      ttsc: 0.39.3(typescript@6.0.3)
 
   undici-types@5.26.5: {}
 
