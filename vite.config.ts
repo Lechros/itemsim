@@ -1,5 +1,4 @@
 /// <reference types="vitest/config" />
-import { typia } from './plugins/typia.ts';
 import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
@@ -8,11 +7,7 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [
-		typia(),
-		sveltekit({ adapter: adapter(), preprocess: vitePreprocess() }),
-		tailwindcss()
-	],
+	plugins: [sveltekit({ adapter: adapter(), preprocess: vitePreprocess() }), tailwindcss()],
 
 	test: {
 		projects: [

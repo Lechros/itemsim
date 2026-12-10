@@ -22,6 +22,8 @@ describe('내보내기 데이터 검증', () => {
 
 	test.each([
 		{ version: 3, type: 'export', items: [] },
+		{ version: 2, type: 'invalid', items: [] },
+		{ version: 2, type: 'export', items: [{ gear: { name: '테스트 장비' }, hash: 123 }] },
 		{ version: 2, type: 'export', items: [{ gear: { name: 123 } }] },
 		{ version: 2, type: 'backup', items: [{ gear: { name: '테스트 장비' } }] }
 	])('잘못된 구조를 거부한다: %j', (payload) => {

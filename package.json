@@ -50,10 +50,8 @@
 		"tailwind-merge": "^3.7.1",
 		"tailwind-variants": "^4.1.0",
 		"tailwindcss": "^4.3.5",
-		"ttsc": "0.38.1",
 		"tw-animate-css": "^1.4.0",
 		"typescript": "~6.0.3",
-		"typia": "^15.5.0",
 		"vaul-svelte": "1.0.0-next.7",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2",
@@ -61,6 +59,7 @@
 	},
 	"dependencies": {
 		"@malib/gear": "2.4.0",
+		"@malib/gear-validation": "2.4.0",
 		"@tanstack/svelte-query": "^6.4.7",
 		"dexie": "^4.4.7",
 		"es-hangul": "^2.4.0",

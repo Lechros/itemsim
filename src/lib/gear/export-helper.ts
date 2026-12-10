@@ -6,7 +6,7 @@ import {
 	type GearRow
 } from '#lib/stores/gear-inventory.ts';
 import { migrate, type GearData } from '@malib/gear';
-import typia from 'typia';
+import { assertGearData } from '@malib/gear-validation';
 import { parseExportPayload } from './export/parse';
 import { buildExportPayload, serializeExportPayload } from './export/serialize';
 import { type ExportPayload } from './export/types';
@@ -29,7 +29,7 @@ export async function restoreInventory(payload: ExportPayload, clear: boolean = 
 	let rows: Omit<GearRow, 'seq'>[];
 	try {
 		rows = payload.items.map((item) => ({
-			gear: ensureGearData(migrate(item.gear as GearData)),
+			gear: migrateGearData(item.gear),
 			hash: item.hash,
 			createdAt: new Date(item.createdAt),
 			updatedAt: new Date(item.updatedAt)
@@ -75,7 +75,7 @@ export async function importGears(payloadStr: Uint8Array<ArrayBuffer>) {
 	let rows: Omit<GearRow, 'seq'>[];
 	try {
 		rows = payload.items.map((item) => ({
-			gear: ensureGearData(migrate(item.gear as GearData)),
+			gear: migrateGearData(item.gear),
 			hash: item.hash,
 			createdAt: new Date(),
 			updatedAt: new Date()
@@ -92,4 +92,8 @@ export async function importGears(payloadStr: Uint8Array<ArrayBuffer>) {
 		});
 }
 
-const ensureGearData = typia.createAssert<GearData>();
+function migrateGearData(data: { name: string }): GearData {
+	const gear = migrate(data as GearData);
+	assertGearData(gear);
+	return gear;
+}
