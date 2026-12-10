@@ -1,11 +1,11 @@
 {
 	"name": "itemsim",
 	"compatibility_date": "2025-06-07",
-  "compatibility_flags": ["nodejs_als"],
+	"compatibility_flags": ["nodejs_als"],
 	"assets": {
 		"directory": ".svelte-kit/cloudflare"
 	},
-  "previews": {},
+	"previews": {},
 	"observability": {
 		"enabled": false,
 		"head_sampling_rate": 1,
