@@ -36,13 +36,13 @@
 	{#snippet children(scroll: Scroll)}
 		<SelectListItem
 			value={scroll.name}
+			label={scroll.name}
 			class="rounded-none ps-4"
 			onSelect={() => (selectedName = scroll.name)}
 		>
 			{#if scroll.icon}
 				<ItemRawIcon icon={scroll.icon} />
 			{/if}
-			{scroll.name}
 		</SelectListItem>
 	{/snippet}
 </SelectList>

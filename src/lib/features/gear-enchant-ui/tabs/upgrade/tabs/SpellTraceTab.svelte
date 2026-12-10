@@ -30,13 +30,13 @@
 	{#snippet children(scroll: SpellTrace)}
 		<SelectListItem
 			value={scroll.name}
+			label={scroll.name}
 			class="rounded-none ps-4"
 			onSelect={() => (selectedScroll = scroll)}
 		>
 			{#if scroll.icon}
 				<ItemRawIcon icon={scroll.icon} />
 			{/if}
-			{scroll.name}
 		</SelectListItem>
 	{/snippet}
 </SelectList>

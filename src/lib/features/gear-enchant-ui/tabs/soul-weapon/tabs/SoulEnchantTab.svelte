@@ -1,7 +1,6 @@
 <script lang="ts">
 	import GearResetSection from '#lib/features/gear-enchant-ui/GearResetSection.svelte';
 	import { getSoulData, getSoulSearch, type SearchSoulSummary } from '#lib/api/index.ts';
-	import { Highlight } from '#lib/components/highlight/index.ts';
 	import { ItemRawIcon } from '#lib/components/icons/index.ts';
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -158,13 +157,12 @@
 		{#snippet children(soulSummary: SearchSoulSummary)}
 			<SelectListItem
 				value={String(soulSummary.id)}
+				label={soulSummary.name}
+				highlight={soulSummary.highlight}
 				class="rounded-none ps-4"
 				onSelect={() => selectSoulSummary(soulSummary)}
 			>
 				<ItemRawIcon icon={String(soulSummary.id)} />
-				<div>
-					<Highlight text={soulSummary.name} highlight={soulSummary.highlight} />
-				</div>
 			</SelectListItem>
 		{/snippet}
 	</SelectList>
