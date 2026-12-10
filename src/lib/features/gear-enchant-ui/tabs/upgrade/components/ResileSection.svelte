@@ -10,9 +10,9 @@
 </script>
 
 <FormSection>
-	<FormItem>
+	<FormItem wrap>
 		<FormLabel title="실패 횟수 설정" />
-		<FormControl>
+		<FormControl buttons>
 			<Button
 				variant="outline"
 				size="sm"
