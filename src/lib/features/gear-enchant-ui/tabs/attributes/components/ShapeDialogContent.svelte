@@ -4,7 +4,7 @@
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
-	import { SearchInput } from '#lib/features/search/index.ts';
+	import { SearchError, SearchInput } from '#lib/features/search/index.ts';
 	import type { Gear } from '@malib/gear';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
@@ -45,9 +45,8 @@
 		{#if !search.trim()}
 			<div class="text-muted-foreground h-72 text-sm">아이템 이름을 입력해 주세요.</div>
 		{:else if query.isError}
-			<div class="flex h-72 flex-col items-start gap-2">
-				<p class="text-destructive text-sm">아이템을 검색하지 못했어요.</p>
-				<Button variant="outline" size="sm" onclick={() => query.refetch()}>다시 시도</Button>
+			<div class="h-72">
+				<SearchError message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
 			</div>
 		{:else if query.data?.length}
 			<div inert={query.isPlaceholderData}>

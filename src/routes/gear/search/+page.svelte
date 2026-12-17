@@ -16,7 +16,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
 	import { MainNavbar, MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
-	import { createSearchSelectState, SearchInput } from '#lib/features/search/index.ts';
+	import { createSearchSelectState, SearchError, SearchInput } from '#lib/features/search/index.ts';
 	import { addGearData } from '#lib/stores/gear-inventory.ts';
 	import { cn } from '#lib/utils/index.ts';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
@@ -133,9 +133,8 @@
 					<p class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</p>
 				</div>
 			{:else if query.isError}
-				<div class="flex flex-col items-start gap-2 px-5 py-4">
-					<p class="text-destructive text-sm">아이템을 검색하지 못했어요.</p>
-					<Button variant="outline" size="sm" onclick={() => query.refetch()}>다시 시도</Button>
+				<div class="px-5 py-4">
+					<SearchError message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
 				</div>
 			{:else if query.data?.length}
 				{#if viewportRef}

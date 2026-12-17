@@ -7,7 +7,7 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { SearchInput } from '#lib/features/search/index.ts';
+	import { SearchError, SearchInput } from '#lib/features/search/index.ts';
 	import * as Select from '#lib/components/ui/select/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
@@ -128,8 +128,7 @@
 	>
 {:else if search.isError}
 	<FormSection class="h-72 border-b-0">
-		<p class="text-destructive text-sm">소울을 검색하지 못했어요.</p>
-		<Button variant="outline" size="sm" onclick={() => search.refetch()}>다시 시도</Button>
+		<SearchError message="소울을 검색하지 못했어요." onRetry={() => search.refetch()} />
 	</FormSection>
 {:else if search.data?.length}
 	<div inert={search.isPlaceholderData}>
