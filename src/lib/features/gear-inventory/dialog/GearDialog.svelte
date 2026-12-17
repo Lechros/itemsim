@@ -17,9 +17,6 @@
 	} = $props();
 
 	const settingsStore = getContext<SettingsStore>('settingsStore');
-	let availableWidth = $state(0);
-	const tooltipWidth = $derived(settingsStore.tooltipVersion === '1' ? 261 : 324);
-	const zoom = $derived(availableWidth ? Math.min(1, availableWidth / tooltipWidth) : 1);
 </script>
 
 <Dialog.Root bind:open>
@@ -32,16 +29,13 @@
 		</Dialog.Header>
 
 		<div class="min-w-0 max-sm:overflow-y-auto max-sm:px-2 max-sm:py-4">
-			<div class="flex justify-center" bind:clientWidth={availableWidth}>
-				<div class="shrink-0" style:zoom>
-					<GearTooltipRenderer
-						{gear}
-						tooltipVersion={settingsStore.tooltipVersion}
-						tooltip1Options={settingsStore.tooltip1Options}
-						tooltip2Options={settingsStore.tooltip2Options}
-					/>
-				</div>
-			</div>
+			<GearTooltipRenderer
+				fitWidth
+				{gear}
+				tooltipVersion={settingsStore.tooltipVersion}
+				tooltip1Options={settingsStore.tooltip1Options}
+				tooltip2Options={settingsStore.tooltip2Options}
+			/>
 		</div>
 
 		<Dialog.Footer

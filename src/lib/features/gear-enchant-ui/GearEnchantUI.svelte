@@ -2,13 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { GearIcon } from '#lib/components/icons/index.ts';
-	import { UIImage2 } from '#lib/components/ui-image/index.ts';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
-	import * as Drawer from '#lib/components/ui/drawer/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
-	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { createTabStore } from '#lib/features/gear-enchant-ui/tab-selector/TabStore.svelte.ts';
 	import GearAddOptionUI from '#lib/features/gear-enchant-ui/tabs/add-option/GearAddOptionUI.svelte';
@@ -24,10 +19,12 @@
 	import { MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
 	import type { SettingsStore } from '#lib/stores/settings.svelte.ts';
 	import { cn } from '#lib/utils/index.ts';
-	import { PotentialGrade, type Gear } from '@malib/gear';
-	import { ArrowLeft, Check, ChevronDown, ChevronUp } from '@lucide/svelte';
+	import { type Gear } from '@malib/gear';
+	import { ArrowLeft, Check, ChevronDown } from '@lucide/svelte';
 	import { getContext } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
+	import MobileGearPreview from './MobileGearPreview.svelte';
 	import GearManageUI from './tabs/manage/GearManageUI.svelte';
 	import { tabs } from './tabs/tabs';
 
@@ -45,6 +42,8 @@
 			newHash: string
 		) => void | Promise<void>;
 	} = $props();
+
+	const desktop = new MediaQuery('(min-width: 48rem)');
 
 	let pillScrollEl: HTMLDivElement | null = $state(null);
 	let scrollReachedLeft = $state(true);
@@ -80,21 +79,6 @@
 	);
 
 	const settingsStore = getContext<SettingsStore>('settingsStore');
-
-	function getPotentialTitle(grade: PotentialGrade) {
-		switch (grade) {
-			case PotentialGrade.Normal:
-				return 'potentialTitleNormal';
-			case PotentialGrade.Rare:
-				return 'potentialTitleRare';
-			case PotentialGrade.Epic:
-				return 'potentialTitleEpic';
-			case PotentialGrade.Unique:
-				return 'potentialTitleUnique';
-			case PotentialGrade.Legendary:
-				return 'potentialTitleLegendary';
-		}
-	}
 
 	/**
 	 * Grid
@@ -249,69 +233,12 @@
 		</main>
 	</div>
 
-	<!-- Right: tooltip -->
-	<aside
-		class="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto border-l px-3 py-6 md:col-start-2 md:block lg:col-start-3"
-	>
-		<div>
-			<GearTooltipRenderer
-				{gear}
-				tooltipVersion={settingsStore.tooltipVersion}
-				tooltip1Options={settingsStore.tooltip1Options}
-				tooltip2Options={settingsStore.tooltip2Options}
-			/>
-		</div>
-	</aside>
-
-	<!-- Mobile: bottom spacer -->
-	<div class="h-28 md:hidden"></div>
-	<!-- Mobile: bottom bar -->
-	<Drawer.Root>
-		<Drawer.Trigger
-			class={cn(
-				buttonVariants({ variant: 'outline' }),
-				'bg-background/80 fixed inset-x-3 bottom-3 h-auto p-3 backdrop-blur md:hidden'
-			)}
+	{#if desktop.current}
+		<!-- Right: tooltip -->
+		<aside
+			class="sticky top-14 col-start-2 h-[calc(100dvh-3.5rem)] overflow-y-auto border-l px-3 py-6 lg:col-start-3"
 		>
-			<div class="flex w-full gap-3">
-				<div class="bg-muted flex size-14 shrink-0 items-center justify-center rounded-lg">
-					<GearIcon icon={gear.shapeIcon} />
-				</div>
-				<div class="flex min-w-0 flex-1 flex-col items-start">
-					<h3 class="max-w-full truncate text-base leading-tight font-normal" title={gear.name}>
-						{gear.name}
-					</h3>
-					<div class="mt-auto flex gap-1">
-						<Badge variant="outline" class={cn(!gear.star && 'text-muted-foreground')}>
-							<UIImage2 image={gear.starScroll ? 'blueStar' : 'star'} />
-							{gear.star}
-						</Badge>
-						<Badge
-							variant="outline"
-							class={cn(!gear.scrollUpgradeCount && 'text-muted-foreground')}
-						>
-							<UIImage2 image="scrollEnhanced" />
-							{gear.scrollUpgradeCount}
-						</Badge>
-						<Badge variant="outline" class="gap-2">
-							<UIImage2 image={getPotentialTitle(gear.potentialGrade)} />
-							<Separator orientation="vertical" />
-							<UIImage2 image={getPotentialTitle(gear.additionalPotentialGrade)} />
-						</Badge>
-						{#if gear.exceptionalUpgradeCount > 0}
-							<Badge variant="outline">
-								<UIImage2 image="exceptionalNormal" />
-							</Badge>
-						{/if}
-					</div>
-				</div>
-				<div class="my-auto h-full shrink-0">
-					<ChevronUp class="size-5" />
-				</div>
-			</div>
-		</Drawer.Trigger>
-		<Drawer.Content>
-			<div class="flex max-h-[calc(80dvh-3rem)] flex-col items-center overflow-y-auto py-4">
+			<div>
 				<GearTooltipRenderer
 					{gear}
 					tooltipVersion={settingsStore.tooltipVersion}
@@ -319,6 +246,8 @@
 					tooltip2Options={settingsStore.tooltip2Options}
 				/>
 			</div>
-		</Drawer.Content>
-	</Drawer.Root>
+		</aside>
+	{:else}
+		<MobileGearPreview {gear} />
+	{/if}
 </div>
