@@ -43,36 +43,37 @@
 	<Dialog.Title>아이템 이미지</Dialog.Title>
 </Dialog.Header>
 
-{#if dataUrl}
-	<div class="flex min-w-0 flex-col gap-2 overflow-y-auto">
-		<img class="shrink-0" src={dataUrl} alt={gear.name} />
-		{#if maybeInvalidImage}
-			<Alert.Root variant="destructive">
-				<CircleAlertIcon />
-				<Alert.Title>이미지가 정확하지 않을 수 있어요.</Alert.Title>
-				<Alert.Description>PC와 브라우저의 배율이 100%인지 확인해 주세요.</Alert.Description>
-			</Alert.Root>
-		{/if}
-	</div>
-{:else if failed}
-	<RetryMessage message="아이템 이미지를 만들지 못했어요." onRetry={() => (failed = false)} />
-{:else}
-	<div class="relative min-w-0 overflow-hidden">
-		{#key gear}
-			<GearTooltipImageRenderer
-				{gear}
-				{tooltipVersion}
-				tooltip1Options={settingsStore.tooltip1Options}
-				tooltip2Options={settingsStore.tooltip2Options}
-				bind:dataUrl
-				bind:maybeInvalidImage
-				onError={() => (failed = true)}
-			/>
-		{/key}
-		<Skeleton class="absolute inset-0" />
-	</div>
-{/if}
-
+<div class="min-w-0 overflow-y-auto max-sm:px-2 max-sm:py-4">
+	{#if dataUrl}
+		<div class="flex flex-col gap-2">
+			<img class="mx-auto max-w-full shrink-0" src={dataUrl} alt={gear.name} />
+			{#if maybeInvalidImage}
+				<Alert.Root variant="destructive">
+					<CircleAlertIcon />
+					<Alert.Title>이미지가 정확하지 않을 수 있어요.</Alert.Title>
+					<Alert.Description>PC와 브라우저의 배율이 100%인지 확인해 주세요.</Alert.Description>
+				</Alert.Root>
+			{/if}
+		</div>
+	{:else if failed}
+		<RetryMessage message="아이템 이미지를 만들지 못했어요." onRetry={() => (failed = false)} />
+	{:else}
+		<div class="relative mx-auto w-fit max-w-full overflow-hidden">
+			{#key gear}
+				<GearTooltipImageRenderer
+					{gear}
+					{tooltipVersion}
+					tooltip1Options={settingsStore.tooltip1Options}
+					tooltip2Options={settingsStore.tooltip2Options}
+					bind:dataUrl
+					bind:maybeInvalidImage
+					onError={() => (failed = true)}
+				/>
+			{/key}
+			<Skeleton class="absolute inset-0" />
+		</div>
+	{/if}
+</div>
 <Dialog.Footer>
 	<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>
 	<Button disabled={!dataUrl} onclick={download}>

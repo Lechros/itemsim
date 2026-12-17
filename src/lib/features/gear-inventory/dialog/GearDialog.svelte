@@ -20,11 +20,8 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content
-		wrapperClass="max-sm:p-0"
-		class="max-sm:h-full max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:rounded-none max-sm:border-0 max-sm:p-0 sm:w-fit"
-	>
-		<Dialog.Header class="max-sm:border-b max-sm:p-4">
+	<Dialog.Content mobileFullscreen class="sm:w-fit">
+		<Dialog.Header>
 			<Dialog.Title class="sm:sr-only">아이템 정보</Dialog.Title>
 		</Dialog.Header>
 
@@ -38,9 +35,7 @@
 			/>
 		</div>
 
-		<Dialog.Footer
-			class="max-sm:border-t max-sm:p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))]"
-		>
+		<Dialog.Footer>
 			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>
 			<Button onclick={onAccept}>강화하기</Button>
 		</Dialog.Footer>

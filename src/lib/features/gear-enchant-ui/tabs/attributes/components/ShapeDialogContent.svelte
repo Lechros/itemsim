@@ -31,11 +31,11 @@
 	}
 </script>
 
-<Dialog.Content>
+<Dialog.Content mobileFullscreen>
 	<Dialog.Header>
 		<Dialog.Title>외형 설정하기</Dialog.Title>
 	</Dialog.Header>
-	<div class="flex flex-col gap-4">
+	<div class="flex min-w-0 flex-col gap-4 max-sm:p-4">
 		<SearchInput
 			placeholder="아이템 이름"
 			bind:value={() => search, setSearch}
@@ -43,41 +43,38 @@
 			autofocus
 		/>
 
-		{#if !search.trim()}
-			<div class="text-muted-foreground h-72 text-sm">아이템 이름을 입력해 주세요.</div>
-		{:else if query.isError}
-			<div class="h-72">
+		<div class="grid min-h-0 grid-rows-[minmax(0,1fr)] max-sm:flex-1 sm:h-72">
+			{#if !search.trim()}
+				<div class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</div>
+			{:else if query.isError}
 				<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
-			</div>
-		{:else if query.data?.length}
-			<div inert={query.isPlaceholderData}>
-				{#key query.data}
-					<SelectList
-						items={query.data}
-						getKey={(item: SearchGearSummary) => String(item.id)}
-						size={6}
-						selected={selected ? String(selected.id) : null}
-					>
-						{#snippet children(item: SearchGearSummary)}
-							<SelectListItem
-								class="gap-3"
-								value={String(item.id)}
-								label={item.name}
-								highlight={item.highlight}
-								onSelect={() => (selectedId = item.id)}
-								onDeselect={() => (selectedId = undefined)}
-							>
-								<GearIcon icon={item.icon} />
-							</SelectListItem>
-						{/snippet}
-					</SelectList>
-				{/key}
-			</div>
-		{:else if query.isFetching}
-			<div class="h-72"></div>
-		{:else}
-			<div class="text-muted-foreground h-72 text-sm">검색된 아이템이 없어요.</div>
-		{/if}
+			{:else if query.data?.length}
+				<div class="contents" inert={query.isPlaceholderData}>
+					{#key query.data}
+						<SelectList
+							items={query.data}
+							getKey={(item: SearchGearSummary) => String(item.id)}
+							selected={selected ? String(selected.id) : null}
+						>
+							{#snippet children(item: SearchGearSummary)}
+								<SelectListItem
+									class="gap-3"
+									value={String(item.id)}
+									label={item.name}
+									highlight={item.highlight}
+									onSelect={() => (selectedId = item.id)}
+									onDeselect={() => (selectedId = undefined)}
+								>
+									<GearIcon icon={item.icon} />
+								</SelectListItem>
+							{/snippet}
+						</SelectList>
+					{/key}
+				</div>
+			{:else if !query.isFetching}
+				<div class="text-muted-foreground text-sm">검색된 아이템이 없어요.</div>
+			{/if}
+		</div>
 		{#if selected}
 			<p class="text-muted-foreground text-sm wrap-anywhere">선택한 외형 · {selected.name}</p>
 		{/if}

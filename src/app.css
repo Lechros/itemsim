@@ -129,6 +129,14 @@
 }
 
 @layer components {
+	.dialog-fullscreen > [data-slot='dialog-header'] {
+		@apply max-sm:border-b max-sm:p-4;
+	}
+
+	.dialog-fullscreen > [data-slot='dialog-footer'] {
+		@apply max-sm:border-t max-sm:p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))];
+	}
+
 	.dialog-actions {
 		@apply grid gap-2 sm:flex sm:justify-end;
 

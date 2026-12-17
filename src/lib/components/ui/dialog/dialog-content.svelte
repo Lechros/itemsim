@@ -8,13 +8,13 @@
 	let {
 		ref = $bindable(null),
 		class: className,
-		wrapperClass,
+		mobileFullscreen = false,
 		portalProps,
 		children,
 		...restProps
 	}: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
 		portalProps?: DialogPrimitive.PortalProps;
-		wrapperClass?: string;
+		mobileFullscreen?: boolean;
 		children: Snippet;
 	} = $props();
 </script>
@@ -25,7 +25,7 @@
 		data-slot="dialog-content-wrapper"
 		class={cn(
 			'pointer-events-none fixed inset-0 z-50 flex min-h-full flex-col items-center overflow-y-auto p-4 *:pointer-events-auto',
-			wrapperClass
+			mobileFullscreen && 'max-sm:p-0'
 		)}
 	>
 		<DialogPrimitive.Content
@@ -33,6 +33,8 @@
 			data-slot="dialog-content"
 			class={cn(
 				'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 my-auto grid w-full max-w-full gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg',
+				mobileFullscreen &&
+					'dialog-fullscreen max-sm:h-full max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:rounded-none max-sm:border-0 max-sm:p-0',
 				className
 			)}
 			{...restProps}
