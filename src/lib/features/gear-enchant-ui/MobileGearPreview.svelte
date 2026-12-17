@@ -73,37 +73,31 @@
 	<dialog
 		bind:this={dialog}
 		aria-label={gear.name + ' 장비 정보'}
-		class="text-foreground fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent"
+		class="text-foreground fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent"
 	>
 		<div
-			class="panel absolute inset-x-2 bottom-(--bottom) z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] flex-col items-center gap-2"
+			bind:this={detail}
+			{@attach pullToClose}
+			class="detail absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] overflow-y-auto overscroll-none select-none"
 		>
-			<div class="surface grid min-h-0 w-full grid-rows-[minmax(0,1fr)] overflow-hidden">
-				<div
-					bind:this={detail}
-					{@attach pullToClose}
-					class="detail max-h-full overflow-y-auto overscroll-none select-none"
-				>
-					<GearTooltipRenderer
-						fitWidth
-						{gear}
-						tooltipVersion={settingsStore.tooltipVersion}
-						tooltip1Options={settingsStore.tooltip1Options}
-						tooltip2Options={settingsStore.tooltip2Options}
-					/>
-				</div>
-			</div>
-			<div class="fold shrink-0">
-				<Button
-					variant="outline"
-					size="icon"
-					class="dark:bg-background dark:hover:bg-accent size-(--bar-height) rounded-full"
-					aria-label="장비 정보 닫기"
-					onclick={() => dialog.close()}
-				>
-					<X class="size-5" />
-				</Button>
-			</div>
+			<GearTooltipRenderer
+				fitWidth
+				{gear}
+				tooltipVersion={settingsStore.tooltipVersion}
+				tooltip1Options={settingsStore.tooltip1Options}
+				tooltip2Options={settingsStore.tooltip2Options}
+			/>
+		</div>
+		<div class="fold absolute inset-x-0 bottom-(--bottom) z-20 mx-auto w-fit">
+			<Button
+				variant="outline"
+				size="icon"
+				class="dark:bg-background dark:hover:bg-accent size-(--bar-height) rounded-full"
+				aria-label="장비 정보 닫기"
+				onclick={() => dialog.close()}
+			>
+				<X class="size-5" />
+			</Button>
 		</div>
 		<button
 			type="button"
@@ -124,8 +118,9 @@
 	dialog::backdrop {
 		background: transparent;
 	}
-	.panel {
-		max-height: calc(100dvh - var(--bottom) - env(safe-area-inset-top) - 0.5rem);
+	.detail {
+		max-height: calc(100% - env(safe-area-inset-top) - 0.5rem);
+		padding-bottom: calc(var(--bottom) + var(--bar-height) + 0.5rem);
 	}
 	.summary::before {
 		position: absolute;
@@ -173,9 +168,6 @@
 		.shade {
 			transition: opacity var(--settle);
 		}
-		.surface {
-			transform-origin: bottom;
-		}
 		.detail {
 			transition: transform var(--settle);
 		}
@@ -183,11 +175,6 @@
 			transition:
 				opacity 100ms ease,
 				transform 170ms ease;
-		}
-		dialog[open] .surface {
-			transition:
-				transform var(--settle),
-				opacity 110ms ease-out;
 		}
 		dialog[open] .fold {
 			transition:
@@ -209,15 +196,11 @@
 		}
 		@starting-style {
 			dialog[open] .shade,
-			dialog[open] .surface,
 			dialog[open] .fold {
 				opacity: 0;
 			}
 			dialog[open] .detail {
-				transform: translateY(calc(100% - var(--bar-height)));
-			}
-			dialog[open] .surface {
-				transform: translateY(0.5rem) scale(0.96);
+				transform: translateY(100%);
 			}
 			dialog[open] .fold {
 				transform: rotate(-45deg);
