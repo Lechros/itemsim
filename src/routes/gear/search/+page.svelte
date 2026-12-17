@@ -9,6 +9,7 @@
 	} from '#lib/api/index.ts';
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { SelectListItem, SelectListVirtualizer } from '#lib/components/select-list/index.ts';
+	import RetryMessage from '#lib/components/RetryMessage.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Drawer from '#lib/components/ui/drawer/index.ts';
 
@@ -16,7 +17,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
 	import { MainNavbar, MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
-	import { createSearchSelectState, SearchError, SearchInput } from '#lib/features/search/index.ts';
+	import { createSearchSelectState, SearchInput } from '#lib/features/search/index.ts';
 	import { addGearData } from '#lib/stores/gear-inventory.ts';
 	import { cn } from '#lib/utils/index.ts';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
@@ -134,7 +135,7 @@
 				</div>
 			{:else if query.isError}
 				<div class="px-5 py-4">
-					<SearchError message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
+					<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
 				</div>
 			{:else if query.data?.length}
 				{#if viewportRef}

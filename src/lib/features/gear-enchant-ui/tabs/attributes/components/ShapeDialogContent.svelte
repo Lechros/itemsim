@@ -2,9 +2,10 @@
 	import { getGearSearch, type SearchGearSummary } from '#lib/api/index.ts';
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
+	import RetryMessage from '#lib/components/RetryMessage.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
-	import { SearchError, SearchInput } from '#lib/features/search/index.ts';
+	import { SearchInput } from '#lib/features/search/index.ts';
 	import type { Gear } from '@malib/gear';
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
@@ -46,7 +47,7 @@
 			<div class="text-muted-foreground h-72 text-sm">아이템 이름을 입력해 주세요.</div>
 		{:else if query.isError}
 			<div class="h-72">
-				<SearchError message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
+				<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
 			</div>
 		{:else if query.data?.length}
 			<div inert={query.isPlaceholderData}>
