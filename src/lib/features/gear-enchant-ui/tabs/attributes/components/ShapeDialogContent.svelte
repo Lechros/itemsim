@@ -3,7 +3,7 @@
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { SelectList, SelectListItem } from '#lib/components/select-list/index.ts';
 	import RetryMessage from '#lib/components/RetryMessage.svelte';
-	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { SearchInput } from '#lib/features/search/index.ts';
 	import type { Gear } from '@malib/gear';
@@ -31,57 +31,62 @@
 	}
 </script>
 
-<Dialog.Content mobileFullscreen>
+<Dialog.Content mobileFullscreen onOpenAutoFocus={() => setSearch('')}>
 	<Dialog.Header>
 		<Dialog.Title>외형 설정하기</Dialog.Title>
 	</Dialog.Header>
 	<div class="flex min-w-0 flex-col gap-4 max-sm:p-4">
 		<SearchInput
-			placeholder="아이템 이름"
+			placeholder="아이템 이름을 입력해 주세요."
 			bind:value={() => search, setSearch}
 			loading={query.isFetching}
 			autofocus
 		/>
 
 		<div class="grid min-h-0 grid-rows-[minmax(0,1fr)] max-sm:flex-1 sm:h-72">
-			{#if !search.trim()}
-				<div class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</div>
-			{:else if query.isError}
-				<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
-			{:else if query.data?.length}
-				<div class="contents" inert={query.isPlaceholderData}>
-					{#key query.data}
-						<SelectList
-							items={query.data}
-							getKey={(item: SearchGearSummary) => String(item.id)}
-							selected={selected ? String(selected.id) : null}
-						>
-							{#snippet children(item: SearchGearSummary)}
-								<SelectListItem
-									class="gap-3"
-									value={String(item.id)}
-									label={item.name}
-									highlight={item.highlight}
-									onSelect={() => (selectedId = item.id)}
-									onDeselect={() => (selectedId = undefined)}
-								>
-									<GearIcon icon={item.icon} />
-								</SelectListItem>
-							{/snippet}
-						</SelectList>
-					{/key}
-				</div>
-			{:else if !query.isFetching}
-				<div class="text-muted-foreground text-sm">검색된 아이템이 없어요.</div>
+			{#if search.trim()}
+				{#if query.isError}
+					<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
+				{:else if query.data?.length}
+					<div class="contents" inert={query.isPlaceholderData}>
+						{#key query.data}
+							<SelectList
+								items={query.data}
+								getKey={(item: SearchGearSummary) => String(item.id)}
+								selected={selected ? String(selected.id) : null}
+							>
+								{#snippet children(item: SearchGearSummary)}
+									<SelectListItem
+										class="gap-3"
+										value={String(item.id)}
+										label={item.name}
+										highlight={item.highlight}
+										onSelect={() => (selectedId = item.id)}
+										onDeselect={() => (selectedId = undefined)}
+									>
+										<GearIcon icon={item.icon} />
+									</SelectListItem>
+								{/snippet}
+							</SelectList>
+						{/key}
+					</div>
+				{:else if !query.isFetching}
+					<div class="text-muted-foreground text-sm">검색된 아이템이 없어요.</div>
+				{/if}
 			{/if}
 		</div>
-		{#if selected}
-			<p class="text-muted-foreground text-sm wrap-anywhere">선택한 외형 · {selected.name}</p>
-		{/if}
 	</div>
-	<Dialog.Footer>
+	<Dialog.Footer class="grid-cols-2 gap-y-4 sm:items-center">
+		<p class="col-span-2 min-w-0 text-sm wrap-anywhere sm:mr-auto" role="status">
+			{#if selected}
+				선택한 외형 <span class="font-semibold">{selected.name}</span>
+			{:else}
+				<span class="text-muted-foreground">선택한 외형 없음</span>
+			{/if}
+		</p>
 		<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>
-		<Button
+		<Dialog.Close
+			class={buttonVariants()}
 			disabled={!selected || query.isError}
 			onclick={() => {
 				if (!selected || query.isError) return;
@@ -97,6 +102,6 @@
 			}}
 		>
 			외형 설정
-		</Button>
+		</Dialog.Close>
 	</Dialog.Footer>
 </Dialog.Content>

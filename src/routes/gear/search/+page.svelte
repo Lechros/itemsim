@@ -177,10 +177,10 @@
 			<div class="flex flex-col justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center">
 				{#if selected.count > 0}
 					<div class="text-sm">
-						선택된 아이템 <span class="font-semibold">{selected.count}</span>개
+						선택한 아이템 <span class="font-semibold">{selected.count}</span>개
 					</div>
 				{:else}
-					<div class="text-muted-foreground text-sm">선택된 아이템 없음</div>
+					<div class="text-muted-foreground text-sm">선택한 아이템 없음</div>
 				{/if}
 				<div class="flex items-center gap-2">
 					<Drawer.Root bind:open>
@@ -190,12 +190,12 @@
 						<Drawer.Content>
 							<div class="mx-auto flex min-h-0 w-full max-w-screen-sm flex-col">
 								<Drawer.Header>
-									<Drawer.Title>선택된 아이템</Drawer.Title>
+									<Drawer.Title>선택한 아이템</Drawer.Title>
 									<Drawer.Description>
 										{#if selected.count > 0}
 											아이템을 제외하거나 추가할 수 있어요.
 										{:else}
-											선택된 아이템이 없어요.
+											선택한 아이템이 없어요.
 										{/if}
 									</Drawer.Description>
 								</Drawer.Header>
