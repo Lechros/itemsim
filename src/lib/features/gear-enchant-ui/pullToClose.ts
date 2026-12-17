@@ -6,6 +6,8 @@ export function pullToClose(detail: HTMLElement) {
 	let startTime = 0;
 	let height = 0;
 	let distance = 0;
+	let dragAllowedAt = 0;
+	let scrolled = false;
 
 	function reset() {
 		start = undefined;
@@ -17,10 +19,12 @@ export function pullToClose(detail: HTMLElement) {
 
 	function begin(event: TouchEvent) {
 		reset();
-		if (event.touches.length !== 1 || detail.scrollTop > 0) return;
+		if (event.touches.length !== 1 || detail.scrollTop > 0 || event.timeStamp < dragAllowedAt) {
+			return;
+		}
 		start = event.touches[0];
 		startTime = event.timeStamp;
-		height = detail.clientHeight;
+		height = detail.clientHeight - parseFloat(getComputedStyle(detail).paddingTop);
 	}
 
 	function move(event: TouchEvent) {
@@ -49,15 +53,30 @@ export function pullToClose(detail: HTMLElement) {
 	function release(event: TouchEvent) {
 		if (!start) return;
 		const velocity = distance / Math.max(1, event.timeStamp - startTime);
-		// vaul-svelte의 기본 닫기 기준 (높이의 25% 또는 0.4px/ms 초과)
-		if (distance >= height * 0.25 || velocity > 0.4) dialog.close();
+		if (distance >= height * 0.35 || velocity > 0.4) dialog.close();
 		reset();
 	}
 
+	detail.addEventListener(
+		'scroll',
+		(event) => {
+			if (scrolled && detail.scrollTop <= 0) dragAllowedAt = event.timeStamp + 100;
+			scrolled = detail.scrollTop > 0;
+		},
+		{ signal }
+	);
 	detail.addEventListener('touchstart', begin, { passive: true, signal });
 	detail.addEventListener('touchmove', move, { passive: false, signal });
 	detail.addEventListener('touchend', release, { signal });
 	detail.addEventListener('touchcancel', reset, { signal });
-	dialog.addEventListener('close', reset, { signal });
+	dialog.addEventListener(
+		'close',
+		() => {
+			dragAllowedAt = 0;
+			scrolled = false;
+			reset();
+		},
+		{ signal }
+	);
 	return () => controller.abort();
 }

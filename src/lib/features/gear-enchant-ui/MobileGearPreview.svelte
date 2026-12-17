@@ -87,7 +87,7 @@
 		<div
 			bind:this={detail}
 			{@attach pullToClose}
-			class="detail absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] touch-pan-y touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-none select-none"
+			class="detail pointer-events-none absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] touch-pan-y touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-none select-none *:pointer-events-auto"
 		>
 			<GearTooltipRenderer
 				interactive
@@ -116,7 +116,7 @@
 			type="button"
 			aria-label="바깥을 눌러 닫기"
 			tabindex="-1"
-			class="shade absolute inset-0 touch-none bg-black/35"
+			class="shade absolute inset-0 touch-none bg-black/50"
 			onclick={() => dialog.close()}
 		></button>
 	</dialog>
@@ -132,7 +132,9 @@
 		background: transparent;
 	}
 	.detail {
-		max-height: calc(100% - env(safe-area-inset-top) - 1.5rem);
+		--top: calc(env(safe-area-inset-top) + 1.5rem);
+		max-height: 100%;
+		padding-top: var(--top);
 		scrollbar-width: none;
 		padding-bottom: calc(var(--bottom) + var(--bar-height) + 0.5rem);
 	}
@@ -216,7 +218,7 @@
 			opacity: 0;
 		}
 		dialog:not([open]) .detail {
-			transform: translateY(100%);
+			transform: translateY(calc(100% - var(--top)));
 		}
 		dialog:not([open]) .close {
 			transform: rotate(-45deg);
@@ -235,7 +237,7 @@
 				opacity: 0;
 			}
 			dialog[open] .detail {
-				transform: translateY(100%);
+				transform: translateY(calc(100% - var(--top)));
 			}
 			dialog[open] .close {
 				transform: rotate(-45deg);
