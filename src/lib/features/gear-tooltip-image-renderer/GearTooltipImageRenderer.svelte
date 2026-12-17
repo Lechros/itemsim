@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { GearTooltipRenderer } from '#lib/features/gear-tooltip-renderer/index.ts';
 	import type { ReadonlyGear } from '@malib/gear';
+	import { onMount } from 'svelte';
 	import { devicePixelRatio } from 'svelte/reactivity/window';
 	import { strategies } from './captureStrategies';
 	import './captureStyles.css';
@@ -21,7 +22,8 @@
 		tooltip1Options,
 		tooltip2Options,
 		dataUrl = $bindable(null as string | null),
-		maybeInvalidImage = $bindable(false)
+		maybeInvalidImage = $bindable(false),
+		onError
 	}: {
 		gear: ReadonlyGear;
 		tooltipVersion: '1' | '2';
@@ -29,36 +31,47 @@
 		tooltip2Options: Tooltip2Options;
 		dataUrl?: string | null;
 		maybeInvalidImage?: boolean;
+		onError: () => void;
 	} = $props();
 
 	const widthPx = $derived(tooltipVersion === '1' ? 261 : 324);
 
 	let rootEl: HTMLDivElement | undefined = $state();
-	let didCapture = $state(false);
 
-	function runCapture() {
-		if (!rootEl) return;
-		const captureFn = strategies[tooltipVersion];
-		const expectedWidth = widthPx;
-		captureFn(rootEl).then((url) => {
-			dataUrl = url;
-			const img = document.createElement('img');
-			img.src = url;
-			img.onload = () => {
-				maybeInvalidImage = img.width !== expectedWidth || devicePixelRatio.current !== 1;
-				img.remove();
-			};
-		});
-	}
+	onMount(() => {
+		let active = true;
+		function fail() {
+			if (!active) return;
+			active = false;
+			onError();
+		}
 
-	$effect(() => {
-		if (!rootEl || didCapture) return;
-		didCapture = true;
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => {
-				runCapture();
-			});
+		const timeout = setTimeout(fail, 15_000);
+		async function runCapture() {
+			try {
+				const url = await capture();
+				if (!active) return;
+				const image = new Image();
+				image.src = url;
+				await image.decode();
+				if (!active) return;
+				maybeInvalidImage = image.naturalWidth !== widthPx || devicePixelRatio.current !== 1;
+				dataUrl = url;
+			} catch {
+				fail();
+			} finally {
+				clearTimeout(timeout);
+			}
+		}
+
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(runCapture);
 		});
+		return () => {
+			active = false;
+			cancelAnimationFrame(frame);
+			clearTimeout(timeout);
+		};
 	});
 
 	/**

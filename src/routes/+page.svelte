@@ -15,7 +15,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import BackupDialogContent from '#lib/features/backup-ui/BackupDialogContent.svelte';
-	import ImageDialogContent from '#lib/features/gear-enchant-ui/tabs/manage/components/ImageDialogContent.svelte';
+	import ImageDialog from '#lib/features/gear-enchant-ui/tabs/manage/components/ImageDialog.svelte';
 	import { GearDialog } from '#lib/features/gear-inventory/dialog/index.ts';
 	import {
 		GearInventoryGrid,
@@ -683,12 +683,8 @@
 	}}
 />
 
-<Dialog.Root bind:open={imageDialogOpen}>
-	<Dialog.Content class="w-fit">
-		{#if imageDialogGear}
-			<ImageDialogContent gear={imageDialogGear} />
-		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+{#if imageDialogGear}
+	<ImageDialog gear={imageDialogGear} bind:open={imageDialogOpen} showTrigger={false} />
+{/if}
 
 <BackupDialogContent bind:open={openBackupDialog} />

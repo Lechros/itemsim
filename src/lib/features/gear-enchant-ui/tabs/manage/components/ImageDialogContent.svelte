@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Alert from '#lib/components/ui/alert/index.ts';
+	import RetryMessage from '#lib/components/RetryMessage.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
@@ -13,6 +14,7 @@
 	let { gear }: { gear: ReadonlyGear } = $props();
 
 	let dataUrl = $state<string | null>(null);
+	let failed = $state(false);
 	let maybeInvalidImage = $state(false);
 
 	const settingsStore = getContext<SettingsStore>('settingsStore');
@@ -23,6 +25,7 @@
 		// oxlint-disable-next-line no-unused-expressions
 		gear;
 		dataUrl = null;
+		failed = false;
 		maybeInvalidImage = false;
 	});
 
@@ -41,8 +44,8 @@
 </Dialog.Header>
 
 {#if dataUrl}
-	<div class="flex flex-col gap-2">
-		<img src={dataUrl} alt={gear.name} />
+	<div class="flex min-w-0 flex-col gap-2 overflow-y-auto">
+		<img class="shrink-0" src={dataUrl} alt={gear.name} />
 		{#if maybeInvalidImage}
 			<Alert.Root variant="destructive">
 				<CircleAlertIcon />
@@ -51,16 +54,21 @@
 			</Alert.Root>
 		{/if}
 	</div>
+{:else if failed}
+	<RetryMessage message="아이템 이미지를 만들지 못했어요." onRetry={() => (failed = false)} />
 {:else}
-	<div class="relative">
-		<GearTooltipImageRenderer
-			{gear}
-			{tooltipVersion}
-			tooltip1Options={settingsStore.tooltip1Options}
-			tooltip2Options={settingsStore.tooltip2Options}
-			bind:dataUrl
-			bind:maybeInvalidImage
-		/>
+	<div class="relative min-w-0 overflow-hidden">
+		{#key gear}
+			<GearTooltipImageRenderer
+				{gear}
+				{tooltipVersion}
+				tooltip1Options={settingsStore.tooltip1Options}
+				tooltip2Options={settingsStore.tooltip2Options}
+				bind:dataUrl
+				bind:maybeInvalidImage
+				onError={() => (failed = true)}
+			/>
+		{/key}
 		<Skeleton class="absolute inset-0" />
 	</div>
 {/if}
@@ -68,7 +76,7 @@
 <Dialog.Footer>
 	<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>
 	<Button disabled={!dataUrl} onclick={download}>
-		{#if !dataUrl}
+		{#if !dataUrl && !failed}
 			<Spinner />
 		{/if}
 		이미지 저장
