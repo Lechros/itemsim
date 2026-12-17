@@ -8,12 +8,12 @@
 	import { PotentialGrade, type Gear } from '@malib/gear';
 	import { ChevronUp, X } from '@lucide/svelte';
 	import { getContext } from 'svelte';
-	import { pullToClose } from './pullToClose';
+	import { previewGesture } from './previewGesture';
 
 	let { gear }: { gear: Gear } = $props();
 	const settingsStore = getContext<SettingsStore>('settingsStore');
 	let dialog: HTMLDialogElement;
-	let detail: HTMLDivElement;
+	let summary: HTMLButtonElement;
 
 	function getPotentialTitle(grade: PotentialGrade) {
 		switch (grade) {
@@ -70,11 +70,8 @@
 		type="button"
 		aria-label={gear.name + ' 장비 정보'}
 		aria-haspopup="dialog"
-		onclick={() => {
-			dialog.showModal();
-			detail.scrollTop = 0;
-		}}
-		class="summary focus-visible:ring-ring fixed inset-x-0 bottom-(--bottom) z-50 mx-auto h-(--bar-height) w-fit rounded-full outline-none focus-visible:ring-2"
+		bind:this={summary}
+		class="summary focus-visible:ring-ring fixed inset-x-0 bottom-(--bottom) z-50 mx-auto h-(--bar-height) w-fit touch-none rounded-full outline-none select-none focus-visible:ring-2"
 	>
 		{@render capsule()}
 	</button>
@@ -85,8 +82,7 @@
 		class="text-foreground fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-clip bg-transparent"
 	>
 		<div
-			bind:this={detail}
-			{@attach pullToClose}
+			{@attach (detail) => previewGesture(detail, summary)}
 			class="detail pointer-events-none absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] touch-pan-y touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-none select-none *:pointer-events-auto"
 		>
 			<GearTooltipRenderer
@@ -159,12 +155,40 @@
 		transform: scale(0.84);
 	}
 	dialog[open] .detail {
-		transform: translateY(var(--pull-y, 0px));
+		transform: translateY(0);
 	}
 	dialog[open] .shade {
-		opacity: var(--shade-opacity, 1);
+		opacity: 1;
 	}
 
+	dialog[open]:global([data-pulling]) .detail {
+		transform: translateY(calc((100% - var(--top)) * (1 - var(--progress))));
+	}
+	dialog[open]:global([data-pulling]) .shade {
+		opacity: var(--progress);
+	}
+	dialog[open]:global([data-pulling]) .capsule::before {
+		inset-inline: calc((100% - var(--bar-height)) / 2 * var(--progress));
+		background-color: color-mix(
+			in oklab,
+			var(--background) calc(80% + var(--progress) * 20%),
+			transparent
+		);
+	}
+	dialog[open]:global([data-pulling]) .stats {
+		opacity: clamp(0, 1 - var(--progress) * 3, 1);
+		transform: scale(max(0.84, 1 - 0.55 * var(--progress)));
+	}
+	dialog[open]:global([data-pulling]) .close {
+		opacity: clamp(0, var(--progress) * 3 - 0.6, 1);
+		transform: scale(calc(0.8 + 0.2 * var(--progress)));
+	}
+	dialog[open]:global([data-pulling]) .close :global(button) {
+		border-color: transparent;
+		background: transparent;
+		box-shadow: none;
+		transition: none;
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		.summary {
 			transition: opacity 0s 500ms;
@@ -221,7 +245,11 @@
 			transform: translateY(calc(100% - var(--top)));
 		}
 		dialog:not([open]) .close {
-			transform: rotate(-45deg);
+			transform: scale(0.8);
+		}
+		dialog[open]:global([data-pulling]) :is(.detail, .shade, .stats, .close),
+		dialog[open]:global([data-pulling]) .capsule::before {
+			transition: none;
 		}
 		@starting-style {
 			dialog[open] .capsule::before {
@@ -240,7 +268,7 @@
 				transform: translateY(calc(100% - var(--top)));
 			}
 			dialog[open] .close {
-				transform: rotate(-45deg);
+				transform: scale(0.8);
 			}
 		}
 	}
