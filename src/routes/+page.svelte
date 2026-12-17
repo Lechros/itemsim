@@ -368,7 +368,7 @@
 					<div class="flex items-center gap-x-2">
 						<SearchInput
 							class="max-w-60"
-							placeholder="아이템 이름"
+							placeholder="이름으로 필터링"
 							bind:value={() => gearQuery.search, setSearch}
 						/>
 						<SortButton bind:sort={gearQuery.sort} />
