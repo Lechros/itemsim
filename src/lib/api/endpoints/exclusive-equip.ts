@@ -12,5 +12,5 @@ export interface ExclusiveEquip {
 }
 
 export async function getExclusiveEquips(): Promise<ExclusiveEquipData> {
-	return await ky.get(join(env.API_URL, '/exclusive-equips')).json<ExclusiveEquipData>();
+	return await ky.get(join(env.API_BASE_URL, '/exclusive-equips')).json<ExclusiveEquipData>();
 }

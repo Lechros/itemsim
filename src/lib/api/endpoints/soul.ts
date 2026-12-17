@@ -18,7 +18,7 @@ export type SoulItemData = {
 
 export function getSoulSearchUrl(name: string, magnificent?: boolean) {
 	const filter = magnificent === undefined ? '' : `&magnificent=${magnificent}`;
-	return join(env.API_URL, `/souls/search?query=${encodeURIComponent(name)}${filter}`);
+	return join(env.API_BASE_URL, `/souls/search?query=${encodeURIComponent(name)}${filter}`);
 }
 
 export async function getSoulSearch(name: string, magnificent?: boolean, signal?: AbortSignal) {
@@ -30,7 +30,7 @@ export async function getSoulSearch(name: string, magnificent?: boolean, signal?
 }
 
 export function getSoulDataUrl(id: number) {
-	return join(env.API_URL, `/souls/${id}`);
+	return join(env.API_BASE_URL, `/souls/${id}`);
 }
 
 export function getSoulData(id: number, signal?: AbortSignal) {

@@ -12,9 +12,9 @@ export interface SearchGearSummary {
 
 export function getGearSearchUrl(name: string, type?: number) {
 	if (type) {
-		return join(env.API_URL, `/gears/search?query=${encodeURIComponent(name)}&type=${type}`);
+		return join(env.API_BASE_URL, `/gears/search?query=${encodeURIComponent(name)}&type=${type}`);
 	} else {
-		return join(env.API_URL, `/gears/search?query=${encodeURIComponent(name)}`);
+		return join(env.API_BASE_URL, `/gears/search?query=${encodeURIComponent(name)}`);
 	}
 }
 
@@ -27,7 +27,7 @@ export async function getGearSearch(name: string, type?: number, signal?: AbortS
 }
 
 export function getGearDataUrl(id: number) {
-	return join(env.API_URL, `/gears/${id}`);
+	return join(env.API_BASE_URL, `/gears/${id}`);
 }
 
 export function getGearData(id: number, signal?: AbortSignal) {
@@ -38,7 +38,7 @@ export function getGearData(id: number, signal?: AbortSignal) {
 }
 
 export function getGearDatasUrl(ids: number[]) {
-	return join(env.API_URL, `/gears?id=${ids.join(',')}`);
+	return join(env.API_BASE_URL, `/gears?id=${ids.join(',')}`);
 }
 
 export async function getGearDatas(ids: number[]) {
@@ -51,7 +51,7 @@ export async function getGearDatas(ids: number[]) {
 }
 
 export function getGearHashUrl(id: number) {
-	return join(env.API_URL, `/gears/${id}/hash`);
+	return join(env.API_BASE_URL, `/gears/${id}/hash`);
 }
 
 export async function getGearHash(id: number, signal?: AbortSignal) {
@@ -61,7 +61,7 @@ export async function getGearHash(id: number, signal?: AbortSignal) {
 }
 
 export function getGearHashesUrl(ids: number[]) {
-	return join(env.API_URL, `/gears/hashes?id=${ids.join(',')}`);
+	return join(env.API_BASE_URL, `/gears/hashes?id=${ids.join(',')}`);
 }
 
 export async function getGearHashes(ids: number[]) {
@@ -71,11 +71,11 @@ export async function getGearHashes(ids: number[]) {
 }
 
 export function getGearIconUrl(iconId: string) {
-	return join(env.IMAGE_URL, `/gears/icon/${iconId}.png`);
+	return join(env.IMAGE_BASE_URL, `/gears/icon/${iconId}.png`);
 }
 
 export function getGearIconOriginUrl(iconId: string) {
-	return join(env.API_URL, `/gears/${iconId}/icon/origin`);
+	return join(env.API_BASE_URL, `/gears/${iconId}/icon/origin`);
 }
 
 export async function getGearIconOrigin(iconId: string) {
