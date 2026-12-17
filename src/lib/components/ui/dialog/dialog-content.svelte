@@ -8,11 +8,13 @@
 	let {
 		ref = $bindable(null),
 		class: className,
+		wrapperClass,
 		portalProps,
 		children,
 		...restProps
 	}: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
 		portalProps?: DialogPrimitive.PortalProps;
+		wrapperClass?: string;
 		children: Snippet;
 	} = $props();
 </script>
@@ -21,7 +23,10 @@
 	<Dialog.Overlay />
 	<div
 		data-slot="dialog-content-wrapper"
-		class="pointer-events-none fixed inset-0 z-50 flex min-h-full flex-col items-center overflow-y-auto p-4 *:pointer-events-auto"
+		class={cn(
+			'pointer-events-none fixed inset-0 z-50 flex min-h-full flex-col items-center overflow-y-auto p-4 *:pointer-events-auto',
+			wrapperClass
+		)}
 	>
 		<DialogPrimitive.Content
 			bind:ref
