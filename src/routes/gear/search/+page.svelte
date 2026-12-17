@@ -220,6 +220,7 @@
 									{/each}
 								</ScrollArea>
 								<Drawer.Footer>
+									<Drawer.Close class={buttonVariants({ variant: 'outline' })}>닫기</Drawer.Close>
 									{#if selected.count > 0}
 										<Button disabled={isAdding} onclick={handleAdd}>
 											{#if isAdding}
@@ -228,7 +229,6 @@
 											{selected.count}개 추가
 										</Button>
 									{/if}
-									<Drawer.Close class={buttonVariants({ variant: 'outline' })}>닫기</Drawer.Close>
 								</Drawer.Footer>
 							</div>
 						</Drawer.Content>

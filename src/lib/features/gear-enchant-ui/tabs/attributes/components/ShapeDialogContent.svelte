@@ -77,11 +77,13 @@
 		{:else}
 			<div class="text-muted-foreground h-72 text-sm">검색된 아이템이 없어요.</div>
 		{/if}
+		{#if selected}
+			<p class="text-muted-foreground text-sm wrap-anywhere">선택한 외형 · {selected.name}</p>
+		{/if}
 	</div>
 	<Dialog.Footer>
 		<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>
 		<Button
-			class="h-auto min-h-9 min-w-0 shrink wrap-anywhere whitespace-normal"
 			disabled={!selected || query.isError}
 			onclick={() => {
 				if (!selected || query.isError) return;
@@ -96,11 +98,7 @@
 				});
 			}}
 		>
-			{#if selected}
-				'{selected.name}' 외형 설정
-			{:else}
-				외형 설정
-			{/if}
+			외형 설정
 		</Button>
 	</Dialog.Footer>
 </Dialog.Content>
