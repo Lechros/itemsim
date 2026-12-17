@@ -7,14 +7,14 @@ afterEach(() => {
 
 test('필수 환경변수에서 VITE_ 접두사만 제거한다', async () => {
 	vi.stubEnv('VITE_API_BASE_URL', '/api');
-	vi.stubEnv('VITE_IMAGE_BASE_URL', 'https://images.example.com');
+	vi.stubEnv('VITE_IMAGE_BASE_URL', 'https://image.example.com');
 	vi.stubEnv('VITE_OTHER', 'other');
 
 	const { env } = await import('./env');
 
 	expect(env).toEqual({
 		API_BASE_URL: '/api',
-		IMAGE_BASE_URL: 'https://images.example.com'
+		IMAGE_BASE_URL: 'https://image.example.com'
 	});
 });
 
