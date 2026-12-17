@@ -14,7 +14,7 @@ export interface Settings {
 		Omit<ComponentProps<typeof GearTooltip>, 'gear' | 'loadExclusiveEquips'>
 	>;
 	tooltip2Options: Required<
-		Omit<ComponentProps<typeof GearTooltip2>, 'gear' | 'loadSetItemName' | 'loadExclusiveEquips'>
+		Pick<ComponentProps<typeof GearTooltip2>, 'cannot' | 'incline' | 'expand'>
 	>;
 }
 

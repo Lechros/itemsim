@@ -27,6 +27,7 @@
 
 		<div class="min-w-0 max-sm:overflow-y-auto max-sm:px-2 max-sm:py-4">
 			<GearTooltipRenderer
+				interactive
 				fitWidth
 				{gear}
 				tooltipVersion={settingsStore.tooltipVersion}

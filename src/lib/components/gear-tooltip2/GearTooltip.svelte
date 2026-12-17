@@ -38,6 +38,7 @@
 		incline,
 		loadSetItemName,
 		loadExclusiveEquips,
+		onDetailClick,
 		expand = false
 	}: {
 		gear: ReadonlyGear;
@@ -48,6 +49,7 @@
 		};
 		incline: { equipped: true } | { combat: number };
 		expand?: boolean;
+		onDetailClick?: (event: MouseEvent) => void;
 		loadSetItemName: (setItemId: number) => string;
 		loadExclusiveEquips: (gearId: number) => string[];
 	} = $props();
@@ -98,7 +100,7 @@
 	] as const;
 </script>
 
-<div class="relative">
+<div class="relative" class:w-fit={!!onDetailClick}>
 	<FrameTop>
 		<Stars
 			star={gear.star}
@@ -334,4 +336,13 @@
 		</FrameMiddle>
 	{/if}
 	<FrameBottom />
+	{#if onDetailClick && isEnhanceable(gear)}
+		<button
+			type="button"
+			class="absolute inset-0 touch-manipulation"
+			aria-label="강화 정보 상세 표시"
+			aria-expanded={expand}
+			onclick={onDetailClick}
+		></button>
+	{/if}
 </div>

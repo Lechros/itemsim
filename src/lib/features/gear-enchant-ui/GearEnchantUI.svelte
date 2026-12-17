@@ -233,21 +233,24 @@
 		</main>
 	</div>
 
-	{#if desktop.current}
-		<!-- Right: tooltip -->
-		<aside
-			class="sticky top-14 col-start-2 h-[calc(100dvh-3.5rem)] overflow-y-auto border-l px-3 py-6 lg:col-start-3"
-		>
-			<div>
-				<GearTooltipRenderer
-					{gear}
-					tooltipVersion={settingsStore.tooltipVersion}
-					tooltip1Options={settingsStore.tooltip1Options}
-					tooltip2Options={settingsStore.tooltip2Options}
-				/>
-			</div>
-		</aside>
-	{:else}
-		<MobileGearPreview {gear} />
-	{/if}
+	{#key seq}
+		{#if desktop.current}
+			<!-- Right: tooltip -->
+			<aside
+				class="sticky top-14 col-start-2 h-[calc(100dvh-3.5rem)] overflow-y-auto border-l px-3 py-6 lg:col-start-3"
+			>
+				<div>
+					<GearTooltipRenderer
+						interactive
+						{gear}
+						tooltipVersion={settingsStore.tooltipVersion}
+						tooltip1Options={settingsStore.tooltip1Options}
+						tooltip2Options={settingsStore.tooltip2Options}
+					/>
+				</div>
+			</aside>
+		{:else}
+			<MobileGearPreview {gear} />
+		{/if}
+	{/key}
 </div>
