@@ -16,5 +16,5 @@ export interface SetItem {
 }
 
 export async function getSetItems(): Promise<SetItemData> {
-	return await ky.get(join(env.API_URL, '/set-items')).json<SetItemData>();
+	return await ky.get(join(env.API_BASE_URL, '/set-items')).json<SetItemData>();
 }

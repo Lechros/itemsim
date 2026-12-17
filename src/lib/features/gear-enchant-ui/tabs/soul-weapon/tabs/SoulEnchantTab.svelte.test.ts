@@ -73,6 +73,29 @@ test('체크박스로 위대한 소울 검색 필터를 켜고 끈다', async ()
 	);
 });
 
+test('느린 검색 중에는 이전 목록을 유지하고 선택을 막은 뒤, 실패하면 재시도할 수 있다', async () => {
+	const soul = { id: 2591590, name: '위대한 루시드의 소울', highlight: '' };
+	const pending = Promise.withResolvers<(typeof soul)[]>();
+	vi.mocked(getSoulSearch).mockImplementation(async (query) => (query === '루시드' ? [soul] : []));
+	render(SoulEnchantTabHarness, { gear: createGear() });
+	const input = screen.getByPlaceholderText('소울 이름');
+	await fireEvent.input(input, { target: { value: '루시드' } });
+	await screen.findByText(soul.name);
+	vi.mocked(getSoulSearch).mockReturnValueOnce(pending.promise);
+	await fireEvent.input(input, { target: { value: '다른 소울' } });
+	expect(screen.queryByLabelText('검색 중')).not.toBeInTheDocument();
+	await screen.findByLabelText('검색 중');
+	const entry = screen.getByText(soul.name);
+	expect(
+		Array.from(document.querySelectorAll('div')).some((el) => el.inert && el.contains(entry))
+	).toBe(true);
+	pending.reject(new Error('검색 실패'));
+	await fireEvent.click(await screen.findByRole('button', { name: '다시 시도' }));
+	await screen.findByText('검색된 소울이 없어요.');
+	expect(screen.queryByLabelText('검색 중')).not.toBeInTheDocument();
+	expect(screen.queryByText(soul.name)).not.toBeInTheDocument();
+});
+
 test('소울을 직접 선택한 뒤 검색 결과가 바뀌거나 검색어를 비워도 선택을 유지한다', async () => {
 	const soul = { id: 2591590, name: '위대한 루시드의 소울', highlight: '' };
 	vi.mocked(getSoulSearch).mockImplementation(async (query) =>

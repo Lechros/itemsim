@@ -9,13 +9,13 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import * as Empty from '#lib/components/ui/empty/index.ts';
-	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
+	import { SearchInput } from '#lib/features/search/index.ts';
 	import * as Item from '#lib/components/ui/item/index.ts';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.ts';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import BackupDialogContent from '#lib/features/backup-ui/BackupDialogContent.svelte';
-	import ImageDialogContent from '#lib/features/gear-enchant-ui/tabs/manage/components/ImageDialogContent.svelte';
+	import ImageDialog from '#lib/features/gear-enchant-ui/tabs/manage/components/ImageDialog.svelte';
 	import { GearDialog } from '#lib/features/gear-inventory/dialog/index.ts';
 	import {
 		GearInventoryGrid,
@@ -55,7 +55,6 @@
 		FolderUpIcon,
 		ImageIcon,
 		PlusIcon,
-		SearchIcon,
 		SquareDashedMousePointerIcon,
 		Trash2Icon,
 		UploadIcon,
@@ -102,6 +101,11 @@
 		gearQuery.value;
 		hoverGearData = null;
 	});
+
+	function setSearch(value: string) {
+		gearQuery.search = value;
+		if (viewportRef) viewportRef.scrollTop = 0;
+	}
 
 	function toggleSelectMode() {
 		mode = mode === 'select' ? 'default' : 'select';
@@ -362,23 +366,11 @@
 				<!-- Bottom Row -->
 				<div class="flex items-center justify-between gap-x-2">
 					<div class="flex items-center gap-x-2">
-						<InputGroup.Root class="max-w-60">
-							<InputGroup.Addon align="inline-start">
-								<SearchIcon />
-							</InputGroup.Addon>
-							<InputGroup.Input placeholder="아이템 이름" bind:value={gearQuery.search} />
-							<InputGroup.Addon align="inline-end">
-								{#if gearQuery.search}
-									<InputGroup.Button
-										variant="ghost"
-										size="icon-xs"
-										onclick={() => (gearQuery.search = '')}
-									>
-										<XIcon />
-									</InputGroup.Button>
-								{/if}
-							</InputGroup.Addon>
-						</InputGroup.Root>
+						<SearchInput
+							class="max-w-60"
+							placeholder="이름으로 필터링"
+							bind:value={() => gearQuery.search, setSearch}
+						/>
 						<SortButton bind:sort={gearQuery.sort} />
 					</div>
 				</div>
@@ -691,12 +683,8 @@
 	}}
 />
 
-<Dialog.Root bind:open={imageDialogOpen}>
-	<Dialog.Content class="w-fit">
-		{#if imageDialogGear}
-			<ImageDialogContent gear={imageDialogGear} />
-		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+{#if imageDialogGear}
+	<ImageDialog gear={imageDialogGear} bind:open={imageDialogOpen} showTrigger={false} />
+{/if}
 
 <BackupDialogContent bind:open={openBackupDialog} />

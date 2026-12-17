@@ -9,40 +9,43 @@
 	} from '#lib/api/index.ts';
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { SelectListItem, SelectListVirtualizer } from '#lib/components/select-list/index.ts';
+	import RetryMessage from '#lib/components/RetryMessage.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Drawer from '#lib/components/ui/drawer/index.ts';
-	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
+
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
-	import MainNavbar from '#lib/features/navigation/main-navbar/MainNavbar.svelte';
-	import { createSearchSelectState } from '#lib/features/search/index.ts';
+	import { MainNavbar, MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
+	import { createSearchSelectState, SearchInput } from '#lib/features/search/index.ts';
 	import { addGearData } from '#lib/stores/gear-inventory.ts';
 	import { cn } from '#lib/utils/index.ts';
-	import { createQuery } from '@tanstack/svelte-query';
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { josa } from 'es-hangul';
-	import { ArrowLeft, SearchIcon, TrashIcon, XIcon } from '@lucide/svelte';
+	import { ArrowLeft, TrashIcon } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	let searchQuery = $state('');
 
 	const query = createQuery(() => ({
-		queryKey: ['gear-search', searchQuery],
-		queryFn: () => getGearSearch(searchQuery),
+		queryKey: ['gear-search', searchQuery.trim()],
+		queryFn: ({ signal }) => getGearSearch(searchQuery, undefined, signal),
+		placeholderData: keepPreviousData,
+		retry: false,
 		staleTime: 60 * 60 * 1000 // 1 hour
 	}));
 
-	let results = $state(query.data);
-
-	$effect(() => {
-		if (query.data) {
-			results = query.data;
-		}
-	});
+	function setSearch(value: string) {
+		searchQuery = value;
+		if (viewportRef) viewportRef.scrollTop = 0;
+	}
 
 	const selected = createSearchSelectState();
 
 	let viewportRef = $state<HTMLDivElement | null>(null);
+
+	let introHeight = $state(0);
+	let searchHeight = $state(0);
 
 	let open = $state(false);
 	let isAdding = $state(false);
@@ -86,158 +89,159 @@
 	<title>아이템 추가 - 아이템 시뮬레이터</title>
 </svelte:head>
 
-<ScrollArea class="h-dvh" bind:viewportRef>
-	<MainNavbar />
+<div class="flex h-dvh flex-col">
+	<ScrollArea class="min-h-0 flex-1" bind:viewportRef>
+		<MainNavbar class="hidden md:block" />
+		<MobileNavbar class="gap-4">
+			<h1 class="text-base font-semibold">아이템 추가</h1>
+		</MobileNavbar>
 
-	<div class="mx-auto min-h-[calc(100%-3.5rem)] max-w-screen-sm sm:border-x">
-		<div class="px-4 py-3">
-			<Button
-				variant="ghost"
-				size="sm"
-				class="text-muted-foreground cursor-pointer"
-				onclick={() => history.back()}
+		<div class="mx-auto min-h-[calc(100%-3.5rem)] max-w-screen-sm sm:border-x">
+			<div class="hidden md:block" bind:offsetHeight={introHeight}>
+				<div class="px-4 py-3">
+					<Button
+						variant="ghost"
+						size="sm"
+						class="text-muted-foreground cursor-pointer"
+						onclick={() => history.back()}
+					>
+						<ArrowLeft />
+						인벤토리
+					</Button>
+				</div>
+
+				<FormSection>
+					<h1 class="text-2xl">아이템 추가</h1>
+				</FormSection>
+			</div>
+
+			<!-- Search Input -->
+			<div
+				class="bg-background sticky top-14 z-50 border-b px-4 pb-3 md:pt-3"
+				bind:offsetHeight={searchHeight}
 			>
-				<ArrowLeft />
-				인벤토리
-			</Button>
-		</div>
-
-		<FormSection>
-			<h1 class="text-2xl">아이템 추가</h1>
-		</FormSection>
-
-		<!-- Search Input -->
-		<div class="bg-background sticky top-14 z-50 border-b px-4 py-3">
-			<InputGroup.Root>
-				<InputGroup.Addon align="inline-start">
-					<SearchIcon />
-				</InputGroup.Addon>
-				<InputGroup.Input placeholder="아이템 이름" bind:value={searchQuery} autofocus />
-				<InputGroup.Addon align="inline-end">
-					{#if searchQuery}
-						<InputGroup.Button variant="ghost" size="icon-xs" onclick={() => (searchQuery = '')}>
-							<XIcon />
-						</InputGroup.Button>
-					{/if}
-				</InputGroup.Addon>
-			</InputGroup.Root>
-		</div>
-
-		<!-- Search Results -->
-		{#if !searchQuery}
-			<div class="px-5 py-4">
-				<p class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</p>
+				<SearchInput
+					placeholder="아이템 이름"
+					bind:value={() => searchQuery, setSearch}
+					loading={query.isFetching}
+					autofocus
+				/>
 			</div>
-		{:else if results && results.length > 0}
-			{#if viewportRef}
-				<SelectListVirtualizer
-					multiple
-					allowDeselect
-					selectedSet={selected.ids}
-					items={results}
-					getKey={(item: SearchGearSummary) => String(item.id)}
-					startMargin={237}
-					bufferSize={96}
-					scrollRef={viewportRef}
-				>
-					{#snippet children(item: SearchGearSummary)}
-						<SelectListItem
-							class="gap-3 rounded-none pl-4"
-							value={String(item.id)}
-							label={item.name}
-							highlight={item.highlight}
-							onSelect={() => selected.add(item)}
-							onDeselect={() => selected.delete(item)}
+
+			<!-- Search Results -->
+			{#if !searchQuery.trim()}
+				<div class="px-5 py-4">
+					<p class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</p>
+				</div>
+			{:else if query.isError}
+				<div class="px-5 py-4">
+					<RetryMessage message="아이템을 검색하지 못했어요." onRetry={() => query.refetch()} />
+				</div>
+			{:else if query.data?.length}
+				{#if viewportRef}
+					<div inert={query.isPlaceholderData}>
+						<SelectListVirtualizer
+							multiple
+							allowDeselect
+							selectedSet={selected.ids}
+							items={query.data}
+							getKey={(item: SearchGearSummary) => String(item.id)}
+							startMargin={56 + introHeight + searchHeight}
+							bufferSize={96}
+							scrollRef={viewportRef}
 						>
-							<GearIcon icon={item.icon} />
-						</SelectListItem>
-					{/snippet}
-				</SelectListVirtualizer>
-			{/if}
-		{:else}
-			<div class="px-5 py-4">
-				<p class="text-muted-foreground text-sm">검색된 아이템이 없어요.</p>
-			</div>
-		{/if}
-
-		<!-- Bottom Spacer -->
-		<div class="h-[70px]"></div>
-		<!-- Bottom Footer -->
-		<footer class="fixed inset-x-0 bottom-0">
-			<div class="bg-background mx-auto flex max-w-screen-sm flex-col border-t sm:border-x">
-				<div class="flex flex-col justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center">
-					{#if selected.count > 0}
-						<div class="text-sm">
-							선택된 아이템 <span class="font-semibold">{selected.count}</span>개
-						</div>
-					{:else}
-						<div class="text-muted-foreground text-sm">선택된 아이템 없음</div>
-					{/if}
-					<div class="flex items-center gap-2">
-						<Drawer.Root bind:open>
-							<Drawer.Trigger class={cn(buttonVariants({ variant: 'outline' }), 'group flex-1')}>
-								확인하기
-							</Drawer.Trigger>
-							<Drawer.Content>
-								<div class="mx-auto w-full max-w-screen-sm">
-									<Drawer.Header>
-										<Drawer.Title>선택된 아이템</Drawer.Title>
-										<Drawer.Description>
-											{#if selected.count > 0}
-												아이템을 제외하거나 추가할 수 있어요.
-											{:else}
-												선택된 아이템이 없어요.
-											{/if}
-										</Drawer.Description>
-									</Drawer.Header>
-									<ScrollArea
-										class="flex flex-col px-4"
-										style="height: calc(min(calc(80vh - 242px), {selected.count * 48}px));"
-									>
-										{#each selected.gears as gear (gear.id)}
-											<div class="flex h-12 items-center gap-2 border-b px-1 last:border-b-0">
-												<div class="flex min-w-0 flex-1 items-center gap-3">
-													<GearIcon icon={gear.icon} />
-													<span
-														class="min-w-0 flex-1 truncate text-sm font-medium"
-														title={gear.name}>{gear.name}</span
-													>
-												</div>
-												<Button
-													variant="ghost"
-													size="icon"
-													class="text-muted-foreground"
-													aria-label="{gear.name} 제외"
-													onclick={() => selected.delete(gear)}
-												>
-													<TrashIcon />
-												</Button>
-											</div>
-										{/each}
-									</ScrollArea>
-									<Drawer.Footer>
-										{#if selected.count > 0}
-											<Button disabled={isAdding} onclick={handleAdd}>
-												{#if isAdding}
-													<Spinner />
-												{/if}
-												{selected.count}개 추가
-											</Button>
-										{/if}
-										<Drawer.Close class={buttonVariants({ variant: 'outline' })}>닫기</Drawer.Close>
-									</Drawer.Footer>
-								</div>
-							</Drawer.Content>
-						</Drawer.Root>
-						<Button class="flex-1" disabled={selected.count === 0 || isAdding} onclick={handleAdd}>
-							{#if isAdding}
-								<Spinner />
-							{/if}
-							{selected.count}개 추가
-						</Button>
+							{#snippet children(item: SearchGearSummary)}
+								<SelectListItem
+									class="gap-3 rounded-none pl-4"
+									value={String(item.id)}
+									label={item.name}
+									highlight={item.highlight}
+									onSelect={() => selected.add(item)}
+									onDeselect={() => selected.delete(item)}
+								>
+									<GearIcon icon={item.icon} />
+								</SelectListItem>
+							{/snippet}
+						</SelectListVirtualizer>
 					</div>
+				{/if}
+			{:else if !query.isFetching}
+				<div class="px-5 py-4">
+					<p class="text-muted-foreground text-sm">검색된 아이템이 없어요.</p>
+				</div>
+			{/if}
+		</div>
+	</ScrollArea>
+	<footer class="shrink-0">
+		<div class="bg-background mx-auto flex max-w-screen-sm flex-col border-t sm:border-x">
+			<div class="flex flex-col justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center">
+				{#if selected.count > 0}
+					<div class="text-sm">
+						선택한 아이템 <span class="font-semibold">{selected.count}</span>개
+					</div>
+				{:else}
+					<div class="text-muted-foreground text-sm">선택한 아이템 없음</div>
+				{/if}
+				<div class="flex items-center gap-2">
+					<Drawer.Root bind:open>
+						<Drawer.Trigger class={cn(buttonVariants({ variant: 'outline' }), 'group flex-1')}>
+							확인하기
+						</Drawer.Trigger>
+						<Drawer.Content>
+							<div class="mx-auto flex min-h-0 w-full max-w-screen-sm flex-col">
+								<Drawer.Header>
+									<Drawer.Title>선택한 아이템</Drawer.Title>
+									<Drawer.Description>
+										{#if selected.count > 0}
+											아이템을 제외하거나 추가할 수 있어요.
+										{:else}
+											선택한 아이템이 없어요.
+										{/if}
+									</Drawer.Description>
+								</Drawer.Header>
+								<ScrollArea class="flex min-h-0 flex-col px-4">
+									{#each selected.gears as gear (gear.id)}
+										<div class="flex h-12 items-center gap-2 border-b px-1 last:border-b-0">
+											<div class="flex min-w-0 flex-1 items-center gap-3">
+												<GearIcon icon={gear.icon} />
+												<span class="min-w-0 flex-1 truncate text-sm font-medium" title={gear.name}
+													>{gear.name}</span
+												>
+											</div>
+											<Button
+												variant="ghost"
+												size="icon"
+												class="text-muted-foreground"
+												aria-label="{gear.name} 제외"
+												onclick={() => selected.delete(gear)}
+											>
+												<TrashIcon />
+											</Button>
+										</div>
+									{/each}
+								</ScrollArea>
+								<Drawer.Footer>
+									<Drawer.Close class={buttonVariants({ variant: 'outline' })}>닫기</Drawer.Close>
+									{#if selected.count > 0}
+										<Button disabled={isAdding} onclick={handleAdd}>
+											{#if isAdding}
+												<Spinner />
+											{/if}
+											{selected.count}개 추가
+										</Button>
+									{/if}
+								</Drawer.Footer>
+							</div>
+						</Drawer.Content>
+					</Drawer.Root>
+					<Button class="flex-1" disabled={selected.count === 0 || isAdding} onclick={handleAdd}>
+						{#if isAdding}
+							<Spinner />
+						{/if}
+						{selected.count}개 추가
+					</Button>
 				</div>
 			</div>
-		</footer>
-	</div>
-</ScrollArea>
+		</div>
+	</footer>
+</div>

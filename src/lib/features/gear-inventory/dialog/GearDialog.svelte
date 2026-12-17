@@ -20,17 +20,21 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="w-fit">
+	<Dialog.Content mobileFullscreen class="sm:w-fit">
 		<Dialog.Header>
-			<Dialog.Title />
+			<Dialog.Title class="sm:sr-only">아이템 정보</Dialog.Title>
 		</Dialog.Header>
 
-		<GearTooltipRenderer
-			{gear}
-			tooltipVersion={settingsStore.tooltipVersion}
-			tooltip1Options={settingsStore.tooltip1Options}
-			tooltip2Options={settingsStore.tooltip2Options}
-		/>
+		<div class="min-w-0 max-sm:overflow-y-auto max-sm:px-2 max-sm:py-4">
+			<GearTooltipRenderer
+				interactive
+				fitWidth
+				{gear}
+				tooltipVersion={settingsStore.tooltipVersion}
+				tooltip1Options={settingsStore.tooltip1Options}
+				tooltip2Options={settingsStore.tooltip2Options}
+			/>
+		</div>
 
 		<Dialog.Footer>
 			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>닫기</Dialog.Close>

@@ -1,21 +1,25 @@
-function createEnv() {
-	const envVars = {
-		API_URL: import.meta.env.VITE_API_BASE_URL,
-		IMAGE_URL: import.meta.env.VITE_IMAGE_BASE_URL
-	};
+const required = ['API_BASE_URL', 'IMAGE_BASE_URL'] as const;
+type Env = Record<(typeof required)[number], string>;
 
-	const errors: [string, string][] = [];
-	for (const [key, value] of Object.entries(envVars)) {
-		if (!value) {
-			errors.push([key, value]);
+function createEnv() {
+	const values = {} as Env;
+	const missing: string[] = [];
+
+	for (const key of required) {
+		const name = `VITE_${key}`;
+		const value: unknown = import.meta.env[name];
+		if (typeof value !== 'string' || !value.trim()) {
+			missing.push(name);
+		} else {
+			values[key] = value;
 		}
 	}
-	if (errors.length > 0) {
-		const items = errors.map(([key, value]) => ` - ${key}: ${value}`);
-		throw new Error(`Missing or invalid environment variables:\n${items.join('\n')}`);
+
+	if (missing.length) {
+		throw new Error(`Missing or invalid environment variables:\n - ${missing.join('\n - ')}`);
 	}
 
-	return envVars;
+	return values;
 }
 
 export const env = createEnv();

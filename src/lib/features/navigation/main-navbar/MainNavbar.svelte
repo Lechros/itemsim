@@ -4,9 +4,11 @@
 	import DarkModeButton from './DarkModeButton.svelte';
 	import DiscordIcon from './DiscordIcon.svelte';
 	import Logo from './logo.png';
+
+	let { class: className }: { class?: string } = $props();
 </script>
 
-<header class="bg-background sticky top-0 z-50 h-14 w-full border-b">
+<header class={['bg-background sticky top-0 z-50 h-14 w-full border-b', className]}>
 	<div class="mx-auto flex h-full w-full px-2">
 		<div class="flex items-center gap-2">
 			<Button variant="ghost" href="/">
