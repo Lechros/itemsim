@@ -78,7 +78,7 @@
 		<div
 			bind:this={detail}
 			{@attach pullToClose}
-			class="detail absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] overflow-y-auto overscroll-none select-none"
+			class="detail absolute inset-x-2 bottom-0 z-10 mx-auto w-fit max-w-[calc(100%-1rem)] touch-pan-y touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-none select-none"
 		>
 			<GearTooltipRenderer
 				fitWidth
