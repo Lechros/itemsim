@@ -7,13 +7,12 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
+	import { SearchInput } from '#lib/features/search/index.ts';
 	import * as Select from '#lib/components/ui/select/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { Gear, type SoulOption } from '@malib/gear';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { SearchIcon } from '@lucide/svelte';
 	import FormControl from '../../../form/FormControl.svelte';
 	import FormItem from '../../../form/FormItem.svelte';
 	import FormLabel from '../../../form/FormLabel.svelte';
@@ -34,24 +33,18 @@
 	const search = createQuery(() => ({
 		queryKey: ['soul-search', searchQuery.trim(), magnificent],
 		queryFn: ({ signal }) => getSoulSearch(searchQuery, magnificent, signal),
+		placeholderData: (previous, query) =>
+			query?.queryKey[2] === magnificent ? previous : undefined,
+		retry: false,
 		staleTime: 60 * 60 * 1000 // 1 hour
 	}));
 
-	let results = $state(search.data);
-	let resultsMagnificent = $state<boolean | undefined>(undefined);
-
+	let previousMagnificent = $state<boolean | undefined>();
 	$effect(() => {
-		if (resultsMagnificent !== magnificent) {
-			results = undefined;
-			resultsMagnificent = magnificent;
+		if (previousMagnificent !== magnificent) {
+			previousMagnificent = magnificent;
 			selectedSummary = null;
 			selectedIndex = 0;
-		}
-
-		if (!searchQuery.trim() || search.isError) {
-			results = undefined;
-		} else if (search.data) {
-			results = search.data;
 		}
 	});
 
@@ -113,12 +106,7 @@
 </FormSection>
 
 <FormSection class="gap-1.5 px-4 py-3">
-	<InputGroup.Root>
-		<InputGroup.Addon align="inline-start">
-			<SearchIcon />
-		</InputGroup.Addon>
-		<InputGroup.Input placeholder="소울 이름" bind:value={searchQuery} />
-	</InputGroup.Root>
+	<SearchInput placeholder="소울 이름" bind:value={searchQuery} loading={search.isFetching} />
 	<div class="flex items-center gap-2 pt-1">
 		<Checkbox
 			id="magnificentSoulOnly"
@@ -138,35 +126,37 @@
 	<FormSection class="h-72 border-b-0"
 		><p class="text-muted-foreground text-sm">소울 이름을 입력해 주세요.</p></FormSection
 	>
-{:else if search.isPending && !results}
-	<FormSection class="h-72 border-b-0"
-		><p class="text-muted-foreground text-sm">소울을 검색하고 있어요.</p></FormSection
-	>
 {:else if search.isError}
 	<FormSection class="h-72 border-b-0">
 		<p class="text-destructive text-sm">소울을 검색하지 못했어요.</p>
 		<Button variant="outline" size="sm" onclick={() => search.refetch()}>다시 시도</Button>
 	</FormSection>
-{:else if results?.length}
-	<SelectList
-		items={results}
-		getKey={(item: SearchSoulSummary) => String(item.id)}
-		selected={selectedSummary ? String(selectedSummary.id) : null}
-		size={6}
-		allowDeselect={false}
-	>
-		{#snippet children(soulSummary: SearchSoulSummary)}
-			<SelectListItem
-				value={String(soulSummary.id)}
-				label={soulSummary.name}
-				highlight={soulSummary.highlight}
-				class="rounded-none ps-4"
-				onSelect={() => selectSoulSummary(soulSummary)}
+{:else if search.data?.length}
+	<div inert={search.isPlaceholderData}>
+		{#key search.data}
+			<SelectList
+				items={search.data}
+				getKey={(item: SearchSoulSummary) => String(item.id)}
+				selected={selectedSummary ? String(selectedSummary.id) : null}
+				size={6}
+				allowDeselect={false}
 			>
-				<ItemRawIcon icon={String(soulSummary.id)} />
-			</SelectListItem>
-		{/snippet}
-	</SelectList>
+				{#snippet children(soulSummary: SearchSoulSummary)}
+					<SelectListItem
+						value={String(soulSummary.id)}
+						label={soulSummary.name}
+						highlight={soulSummary.highlight}
+						class="rounded-none ps-4"
+						onSelect={() => selectSoulSummary(soulSummary)}
+					>
+						<ItemRawIcon icon={String(soulSummary.id)} />
+					</SelectListItem>
+				{/snippet}
+			</SelectList>
+		{/key}
+	</div>
+{:else if search.isFetching}
+	<div class="h-72"></div>
 {:else}
 	<FormSection class="h-72 border-b-0"
 		><p class="text-muted-foreground text-sm">검색된 소울이 없어요.</p></FormSection

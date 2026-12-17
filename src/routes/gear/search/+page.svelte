@@ -11,34 +11,33 @@
 	import { SelectListItem, SelectListVirtualizer } from '#lib/components/select-list/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Drawer from '#lib/components/ui/drawer/index.ts';
-	import * as InputGroup from '#lib/components/ui/input-group/index.ts';
+
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import FormSection from '#lib/features/gear-enchant-ui/form/FormSection.svelte';
 	import { MainNavbar, MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
-	import { createSearchSelectState } from '#lib/features/search/index.ts';
+	import { createSearchSelectState, SearchInput } from '#lib/features/search/index.ts';
 	import { addGearData } from '#lib/stores/gear-inventory.ts';
 	import { cn } from '#lib/utils/index.ts';
-	import { createQuery } from '@tanstack/svelte-query';
+	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { josa } from 'es-hangul';
-	import { ArrowLeft, SearchIcon, TrashIcon, XIcon } from '@lucide/svelte';
+	import { ArrowLeft, TrashIcon } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	let searchQuery = $state('');
 
 	const query = createQuery(() => ({
-		queryKey: ['gear-search', searchQuery],
-		queryFn: () => getGearSearch(searchQuery),
+		queryKey: ['gear-search', searchQuery.trim()],
+		queryFn: ({ signal }) => getGearSearch(searchQuery, undefined, signal),
+		placeholderData: keepPreviousData,
+		retry: false,
 		staleTime: 60 * 60 * 1000 // 1 hour
 	}));
 
-	let results = $state(query.data);
-
-	$effect(() => {
-		if (query.data) {
-			results = query.data;
-		}
-	});
+	function setSearch(value: string) {
+		searchQuery = value;
+		if (viewportRef) viewportRef.scrollTop = 0;
+	}
 
 	const selected = createSearchSelectState();
 
@@ -120,53 +119,53 @@
 				class="bg-background sticky top-14 z-50 border-b px-4 pb-3 md:pt-3"
 				bind:offsetHeight={searchHeight}
 			>
-				<InputGroup.Root>
-					<InputGroup.Addon align="inline-start">
-						<SearchIcon />
-					</InputGroup.Addon>
-					<InputGroup.Input placeholder="아이템 이름" bind:value={searchQuery} autofocus />
-					<InputGroup.Addon align="inline-end">
-						{#if searchQuery}
-							<InputGroup.Button variant="ghost" size="icon-xs" onclick={() => (searchQuery = '')}>
-								<XIcon />
-							</InputGroup.Button>
-						{/if}
-					</InputGroup.Addon>
-				</InputGroup.Root>
+				<SearchInput
+					placeholder="아이템 이름"
+					bind:value={() => searchQuery, setSearch}
+					loading={query.isFetching}
+					autofocus
+				/>
 			</div>
 
 			<!-- Search Results -->
-			{#if !searchQuery}
+			{#if !searchQuery.trim()}
 				<div class="px-5 py-4">
 					<p class="text-muted-foreground text-sm">아이템 이름을 입력해 주세요.</p>
 				</div>
-			{:else if results && results.length > 0}
+			{:else if query.isError}
+				<div class="flex flex-col items-start gap-2 px-5 py-4">
+					<p class="text-destructive text-sm">아이템을 검색하지 못했어요.</p>
+					<Button variant="outline" size="sm" onclick={() => query.refetch()}>다시 시도</Button>
+				</div>
+			{:else if query.data?.length}
 				{#if viewportRef}
-					<SelectListVirtualizer
-						multiple
-						allowDeselect
-						selectedSet={selected.ids}
-						items={results}
-						getKey={(item: SearchGearSummary) => String(item.id)}
-						startMargin={56 + introHeight + searchHeight}
-						bufferSize={96}
-						scrollRef={viewportRef}
-					>
-						{#snippet children(item: SearchGearSummary)}
-							<SelectListItem
-								class="gap-3 rounded-none pl-4"
-								value={String(item.id)}
-								label={item.name}
-								highlight={item.highlight}
-								onSelect={() => selected.add(item)}
-								onDeselect={() => selected.delete(item)}
-							>
-								<GearIcon icon={item.icon} />
-							</SelectListItem>
-						{/snippet}
-					</SelectListVirtualizer>
+					<div inert={query.isPlaceholderData}>
+						<SelectListVirtualizer
+							multiple
+							allowDeselect
+							selectedSet={selected.ids}
+							items={query.data}
+							getKey={(item: SearchGearSummary) => String(item.id)}
+							startMargin={56 + introHeight + searchHeight}
+							bufferSize={96}
+							scrollRef={viewportRef}
+						>
+							{#snippet children(item: SearchGearSummary)}
+								<SelectListItem
+									class="gap-3 rounded-none pl-4"
+									value={String(item.id)}
+									label={item.name}
+									highlight={item.highlight}
+									onSelect={() => selected.add(item)}
+									onDeselect={() => selected.delete(item)}
+								>
+									<GearIcon icon={item.icon} />
+								</SelectListItem>
+							{/snippet}
+						</SelectListVirtualizer>
+					</div>
 				{/if}
-			{:else}
+			{:else if !query.isFetching}
 				<div class="px-5 py-4">
 					<p class="text-muted-foreground text-sm">검색된 아이템이 없어요.</p>
 				</div>

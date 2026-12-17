@@ -18,12 +18,12 @@ export function getGearSearchUrl(name: string, type?: number) {
 	}
 }
 
-export async function getGearSearch(name: string, type?: number) {
+export async function getGearSearch(name: string, type?: number, signal?: AbortSignal) {
 	name = name.trim();
 	if (!name) {
 		return [];
 	}
-	return await ky.get(getGearSearchUrl(name, type)).json<SearchGearSummary[]>();
+	return await ky.get(getGearSearchUrl(name, type), { signal }).json<SearchGearSummary[]>();
 }
 
 export function getGearDataUrl(id: number) {
