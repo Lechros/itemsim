@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { GearIcon } from '#lib/components/icons/index.ts';
 	import { UIImage2 } from '#lib/components/ui-image/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
 	import * as Drawer from '#lib/components/ui/drawer/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { createTabStore } from '#lib/features/gear-enchant-ui/tab-selector/TabStore.svelte.ts';
@@ -18,10 +21,11 @@
 	import GearStarforceUI from '#lib/features/gear-enchant-ui/tabs/starforce/GearStarforceUI.svelte';
 	import GearUpgradeUI from '#lib/features/gear-enchant-ui/tabs/upgrade/GearUpgradeUI.svelte';
 	import { GearTooltipRenderer } from '#lib/features/gear-tooltip-renderer/index.ts';
+	import { MobileNavbar } from '#lib/features/navigation/main-navbar/index.ts';
 	import type { SettingsStore } from '#lib/stores/settings.svelte.ts';
 	import { cn } from '#lib/utils/index.ts';
 	import { PotentialGrade, type Gear } from '@malib/gear';
-	import { ArrowLeft, Check, ChevronUp } from '@lucide/svelte';
+	import { ArrowLeft, Check, ChevronDown, ChevronUp } from '@lucide/svelte';
 	import { getContext } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import GearManageUI from './tabs/manage/GearManageUI.svelte';
@@ -94,14 +98,14 @@
 
 	/**
 	 * Grid
-	 * - mobile: single column / row1: back button / row2: pill / row3:
+	 * - mobile: single column / sticky header with tab menu
 	 * - md: two columns / row1: back button / row2: pill / row3_col1: content / row3_col2: tooltip
 	 * - lg: three columns / col1: aside tabs / col2-3_row1: back button / col2_row2: content / col3_row2: tooltip
 	 */
 </script>
 
 <div
-	class="mx-auto grid min-h-[calc(100dvh-3.5rem)] w-full max-w-6xl grid-cols-1 md:grid-cols-[minmax(0,1fr)_min-content] lg:grid-cols-[220px_minmax(0,1fr)_min-content]"
+	class="mx-auto grid min-h-dvh w-full max-w-6xl grid-cols-1 md:min-h-[calc(100dvh-3.5rem)] md:grid-cols-[minmax(0,1fr)_min-content] lg:grid-cols-[220px_minmax(0,1fr)_min-content]"
 >
 	<!-- Left: tab list (lg) -->
 	<aside
@@ -131,8 +135,40 @@
 
 	<!-- Main wrapper -->
 	<div class="col-start-1 flex flex-col lg:col-start-2">
-		<!-- 뒤로 가기 -->
-		<div class="border-b px-4 py-3">
+		<MobileNavbar class="border-b">
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger
+					class={cn(
+						buttonVariants({ variant: 'ghost' }),
+						'h-10 flex-1 justify-start text-base font-semibold'
+					)}
+				>
+					{#if tabStore.currentTab.icon}
+						<tabStore.currentTab.icon />
+					{/if}
+					{tabStore.currentTab.label}
+					<ChevronDown class="ml-auto" />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content
+					align="start"
+					class="max-h-(--bits-dropdown-menu-content-available-height) w-(--bits-dropdown-menu-anchor-width)"
+				>
+					{#each tabStore.tabs as tab (tab.value)}
+						<DropdownMenu.Item
+							class="min-h-11 px-3"
+							disabled={tab.disabled}
+							onSelect={() => goto(resolve(`/gear/[seq]?tab=${tab.value}`, { seq: String(seq) }))}
+						>
+							{#if tab.icon}<tab.icon />{/if}
+							{tab.label}
+							{#if tab.value === tabStore.currentTab.value}<Check class="ml-auto" />{/if}
+						</DropdownMenu.Item>
+					{/each}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		</MobileNavbar>
+
+		<div class="hidden border-b px-4 py-3 md:block">
 			<Button variant="ghost" size="sm" href="/" class="text-muted-foreground">
 				<ArrowLeft />
 				인벤토리
@@ -141,7 +177,7 @@
 
 		<!-- pill 탭 (md~lg) -->
 		<div
-			class="bg-background/80 sticky top-14 z-50 flex border-b px-4 py-3 backdrop-blur lg:hidden"
+			class="bg-background/80 sticky top-14 z-50 hidden border-b px-4 py-3 backdrop-blur md:flex lg:hidden"
 		>
 			<div
 				bind:this={pillScrollEl}

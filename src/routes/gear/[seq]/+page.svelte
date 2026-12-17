@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.ts';
 	import { GearEnchantUI } from '#lib/features/gear-enchant-ui/index.ts';
@@ -13,6 +14,14 @@
 
 	const seq = $derived(Number(data.seq));
 	const initialTab = $derived<string | undefined>(data.initialTab);
+
+	let viewportRef = $state<HTMLElement | null>(null);
+
+	afterNavigate(({ from, to }) => {
+		if (from?.url.searchParams.get('tab') !== to?.url.searchParams.get('tab')) {
+			viewportRef?.scrollTo({ top: 0 });
+		}
+	});
 
 	let isLoading = $state(true);
 	let gearData = $state<GearData | undefined>(undefined);
@@ -63,8 +72,8 @@
 	{/if}
 </svelte:head>
 
-<ScrollArea class="h-dvh">
-	<MainNavbar />
+<ScrollArea class="h-dvh" bind:viewportRef>
+	<MainNavbar class="hidden md:block" />
 
 	{#if isLoading}
 		<div class="flex w-full items-center justify-center py-4">
