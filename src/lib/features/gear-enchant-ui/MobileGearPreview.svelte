@@ -31,16 +31,10 @@
 	}
 </script>
 
-<div class="preview">
-	<button
-		type="button"
-		aria-label={gear.name + ' 장비 정보'}
-		aria-haspopup="dialog"
-		onclick={() => {
-			dialog.showModal();
-			detail.scrollTop = 0;
-		}}
-		class="summary before:bg-background/80 focus-visible:ring-ring before:border-border fixed inset-x-0 bottom-(--bottom) z-50 mx-auto h-(--bar-height) w-fit rounded-full outline-none before:border before:shadow-md before:backdrop-blur focus-visible:ring-2"
+{#snippet capsule()}
+	<span
+		aria-hidden="true"
+		class="capsule before:bg-background/80 before:border-border relative isolate flex h-(--bar-height) items-center rounded-full before:border before:shadow-md before:backdrop-blur"
 	>
 		<span class="stats flex items-center gap-3 pr-4 pl-3 text-xs font-medium">
 			<img
@@ -68,6 +62,21 @@
 			</span>
 			<ChevronUp class="text-muted-foreground size-4" /></span
 		>
+	</span>
+{/snippet}
+
+<div class="preview">
+	<button
+		type="button"
+		aria-label={gear.name + ' 장비 정보'}
+		aria-haspopup="dialog"
+		onclick={() => {
+			dialog.showModal();
+			detail.scrollTop = 0;
+		}}
+		class="summary focus-visible:ring-ring fixed inset-x-0 bottom-(--bottom) z-50 mx-auto h-(--bar-height) w-fit rounded-full outline-none focus-visible:ring-2"
+	>
+		{@render capsule()}
 	</button>
 
 	<dialog
@@ -88,16 +97,19 @@
 				tooltip2Options={settingsStore.tooltip2Options}
 			/>
 		</div>
-		<div class="fold absolute inset-x-0 bottom-(--bottom) z-20 mx-auto w-fit">
-			<Button
-				variant="outline"
-				size="icon"
-				class="dark:bg-background dark:hover:bg-accent size-(--bar-height) rounded-full"
-				aria-label="장비 정보 닫기"
-				onclick={() => dialog.close()}
-			>
-				<X class="size-5" />
-			</Button>
+		<div class="fold pointer-events-none absolute inset-x-0 bottom-(--bottom) z-20 mx-auto w-fit">
+			{@render capsule()}
+			<div class="close absolute inset-0 mx-auto w-fit">
+				<Button
+					variant="outline"
+					size="icon"
+					class="dark:bg-background dark:hover:bg-accent pointer-events-auto size-(--bar-height) rounded-full"
+					aria-label="장비 정보 닫기"
+					onclick={() => dialog.close()}
+				>
+					<X class="size-5" />
+				</Button>
+			</div>
 		</div>
 		<button
 			type="button"
@@ -119,20 +131,27 @@
 		background: transparent;
 	}
 	.detail {
-		max-height: calc(100% - env(safe-area-inset-top) - 0.5rem);
+		max-height: calc(100% - env(safe-area-inset-top) - 1.5rem);
+		scrollbar-width: none;
 		padding-bottom: calc(var(--bottom) + var(--bar-height) + 0.5rem);
 	}
-	.summary::before {
+	.detail::-webkit-scrollbar {
+		display: none;
+	}
+	.preview:has(dialog[open]) .summary {
+		opacity: 0;
+	}
+	.capsule::before {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
 		border-radius: inherit;
 	}
-	.preview:has(dialog[open]) .summary::before {
+	dialog[open] .capsule::before {
 		inset-inline: calc((100% - var(--bar-height)) / 2);
 		background-color: var(--background);
 	}
-	.preview:has(dialog[open]) .stats {
+	dialog[open] .stats {
 		opacity: 0;
 		transform: scale(0.84);
 	}
@@ -144,7 +163,13 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.summary::before {
+		.summary {
+			transition: opacity 0s 500ms;
+		}
+		.preview:has(dialog[open]) .summary {
+			transition-delay: 0s;
+		}
+		.fold .capsule::before {
 			transition:
 				inset 220ms cubic-bezier(0.22, 0.8, 0.2, 1),
 				background-color 100ms ease;
@@ -154,7 +179,7 @@
 				opacity 110ms 75ms ease-out,
 				transform 180ms 30ms ease-out;
 		}
-		.preview:has(dialog[open]) .stats {
+		dialog[open] .stats {
 			transition:
 				opacity 70ms ease-out,
 				transform 110ms ease-out;
@@ -171,38 +196,47 @@
 		.detail {
 			transition: transform var(--settle);
 		}
-		.fold {
+		.close {
 			transition:
 				opacity 100ms ease,
 				transform 170ms ease;
 		}
-		dialog[open] .fold {
+		dialog[open] .close {
 			transition:
 				opacity 100ms 65ms ease,
 				transform 260ms 50ms cubic-bezier(0.18, 0.82, 0.2, 1);
 		}
-		dialog:not([open]) {
+		dialog:not([open]),
+		dialog:not([open]) .close :global(button) {
 			pointer-events: none;
 		}
 		dialog:not([open]) .shade,
-		dialog:not([open]) .fold {
+		dialog:not([open]) .close {
 			opacity: 0;
 		}
 		dialog:not([open]) .detail {
 			transform: translateY(100%);
 		}
-		dialog:not([open]) .fold {
+		dialog:not([open]) .close {
 			transform: rotate(-45deg);
 		}
 		@starting-style {
+			dialog[open] .capsule::before {
+				inset-inline: 0;
+				background-color: color-mix(in oklab, var(--background) 80%, transparent);
+			}
+			dialog[open] .stats {
+				opacity: 1;
+				transform: scale(1);
+			}
 			dialog[open] .shade,
-			dialog[open] .fold {
+			dialog[open] .close {
 				opacity: 0;
 			}
 			dialog[open] .detail {
 				transform: translateY(100%);
 			}
-			dialog[open] .fold {
+			dialog[open] .close {
 				transform: rotate(-45deg);
 			}
 		}
