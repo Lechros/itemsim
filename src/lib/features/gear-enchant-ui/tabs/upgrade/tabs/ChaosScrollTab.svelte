@@ -108,7 +108,8 @@
 
 	<FormControl buttons>
 		<Button size="sm" onclick={() => applyChaosScroll()} disabled={!gear.canApplyScroll}>
-			혼돈의 주문서 사용하기
+			<span class="@max-form-wide/enchant:sr-only">혼돈의 주문서 사용하기</span>
+			<span aria-hidden="true" class="@form-wide/enchant:hidden">1회 사용</span>
 		</Button>
 		<Button
 			variant="outline"

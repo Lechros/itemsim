@@ -23,7 +23,8 @@
 				onclick={() => gear.applyExceptional(exceptionalHammer)}
 				disabled={!gear.canApplyExceptional}
 			>
-				{exceptionalHammer.name} 사용하기
+				<span class="@max-form-wide/enchant:sr-only">{exceptionalHammer.name} 사용하기</span>
+				<span aria-hidden="true" class="@form-wide/enchant:hidden">1회 사용</span>
 			</Button>
 			<Button
 				variant="outline"
