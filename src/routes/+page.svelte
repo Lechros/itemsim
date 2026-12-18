@@ -16,7 +16,7 @@
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
 	import BackupDialogContent from '#lib/features/backup-ui/BackupDialogContent.svelte';
 	import ImageDialog from '#lib/features/gear-enchant-ui/tabs/manage/components/ImageDialog.svelte';
-	import { GearDialog } from '#lib/features/gear-inventory/dialog/index.ts';
+	import GearActionDialog from '#lib/features/gear-inventory/dialog/GearActionDialog.svelte';
 	import {
 		GearInventoryGrid,
 		GearInventoryGridItem,
@@ -41,7 +41,7 @@
 		type GearRow
 	} from '#lib/stores/gear-inventory.ts';
 	import type { SettingsStore } from '#lib/stores/settings.svelte.ts';
-	import { buildDownloadFilename, cn, createPointerDetection } from '#lib/utils/index.ts';
+	import { buildDownloadFilename, cn } from '#lib/utils/index.ts';
 	import { ReadonlyGear, type GearData } from '@malib/gear';
 	import { josa } from 'es-hangul';
 	import {
@@ -66,7 +66,6 @@
 	const gearQuery = createGearLiveQuery();
 	const countQuery = createGearCountLiveQuery();
 	const selector = createSelector();
-	const pointerDetection = createPointerDetection();
 
 	let mode = $state<'default' | 'select'>('default');
 
@@ -76,9 +75,7 @@
 	let scrollY = $state(0);
 
 	let hoverGearData = $state<GearData | null>(null);
-	let popupGearData = $state<GearData | null>(null);
-	let popupSeq = $state<number | null>(null);
-	let showPopup = $state(false);
+	let actionItem = $state<GearRow | null>(null);
 
 	let openBackupDialog = $state(false);
 	let deleteConfirmOpen = $state(false);
@@ -158,12 +155,14 @@
 		}
 	}
 
-	function handleItemClick(seq: number, gearData: GearData) {
-		if (!pointerDetection.isPointerFine) {
-			popupGearData = gearData;
-			popupSeq = seq;
-			showPopup = true;
-		}
+	function showImage(item: GearRow) {
+		imageDialogGear = new ReadonlyGear(extractGearData(item));
+		imageDialogOpen = true;
+	}
+	function confirmDelete(item: GearRow) {
+		deleteSingleSeq = item.seq;
+		deleteSingleName = item.gear.name;
+		deleteSingleConfirmOpen = true;
 	}
 
 	async function handleExportSingleItem(row: GearRow) {
@@ -199,10 +198,8 @@
 		}
 	}
 
-	function handleItemHover(gearData: GearData | null) {
-		if (pointerDetection.isPointerFine) {
-			hoverGearData = gearData;
-		}
+	function handleItemHover(event: PointerEvent, item: GearRow) {
+		hoverGearData = event.pointerType === 'mouse' ? extractGearData(item) : null;
 	}
 
 	function onscroll(event: Event) {
@@ -400,67 +397,52 @@
 							selected={selector.has(item.seq)}
 							onclick={() =>
 								selector.has(item.seq) ? selector.delete(item.seq) : selector.add(item.seq)}
-							onmouseenter={() => handleItemHover(extractGearData(item))}
-							onmouseleave={() => handleItemHover(null)}
+							onpointerenter={(event) => handleItemHover(event, item)}
+							onpointerleave={() => (hoverGearData = null)}
 						>
 							<GearInventoryGridItemContent gearData={extractGearData(item)} scale={2} />
 						</GearInventoryGridSelectItem>
 					{:else}
-						<ContextMenu.Root
-							onOpenChange={(open) => {
-								contextMenuOpen = open;
+						<GearInventoryGridItem
+							href={resolve('/gear/[seq]', { seq: String(item.seq) })}
+							name={item.gear.name}
+							onpointerenter={(event) => handleItemHover(event, item)}
+							onpointerleave={() => (hoverGearData = null)}
+							onMenuChange={(open) => (contextMenuOpen = open)}
+							onLongPress={() => {
+								hoverGearData = null;
+								actionItem = item;
 							}}
 						>
-							<ContextMenu.Trigger class="contents">
-								<GearInventoryGridItem
-									href={pointerDetection.isPointerFine ? `/gear/${item.seq}` : undefined}
-									onmouseenter={() => handleItemHover(extractGearData(item))}
-									onmouseleave={() => handleItemHover(null)}
-									onclick={!pointerDetection.isPointerFine
-										? () => handleItemClick(item.seq, extractGearData(item))
-										: undefined}
-								>
-									<GearInventoryGridItemContent gearData={extractGearData(item)} scale={2} />
-								</GearInventoryGridItem>
-							</ContextMenu.Trigger>
-							<ContextMenu.Content>
-								<ContextMenu.Group>
-									<ContextMenu.Item
-										onclick={() => goto(resolve('/gear/[seq]', { seq: String(item.seq) }))}
-									>
-										<ExternalLinkIcon />
-										열기
-									</ContextMenu.Item>
-									<ContextMenu.Item
-										onclick={() => {
-											imageDialogGear = new ReadonlyGear(extractGearData(item));
-											imageDialogOpen = true;
-										}}
-									>
-										<ImageIcon />
-										이미지 보기
-									</ContextMenu.Item>
-									<ContextMenu.Item onclick={() => handleExportSingleItem(item)}>
-										<DownloadIcon />
-										내보내기
-									</ContextMenu.Item>
-								</ContextMenu.Group>
-								<ContextMenu.Separator />
-								<ContextMenu.Group>
-									<ContextMenu.Item
-										variant="destructive"
-										onclick={() => {
-											deleteSingleSeq = item.seq;
-											deleteSingleName = item.gear.name;
-											deleteSingleConfirmOpen = true;
-										}}
-									>
-										<Trash2Icon />
-										삭제하기
-									</ContextMenu.Item>
-								</ContextMenu.Group>
-							</ContextMenu.Content>
-						</ContextMenu.Root>
+							<GearInventoryGridItemContent gearData={extractGearData(item)} scale={2} />
+							{#snippet menu()}
+								<ContextMenu.Content>
+									<ContextMenu.Group>
+										<ContextMenu.Item
+											onclick={() => goto(resolve('/gear/[seq]', { seq: String(item.seq) }))}
+										>
+											<ExternalLinkIcon />
+											열기
+										</ContextMenu.Item>
+										<ContextMenu.Item onclick={() => showImage(item)}>
+											<ImageIcon />
+											이미지 보기
+										</ContextMenu.Item>
+										<ContextMenu.Item onclick={() => handleExportSingleItem(item)}>
+											<DownloadIcon />
+											내보내기
+										</ContextMenu.Item>
+									</ContextMenu.Group>
+									<ContextMenu.Separator />
+									<ContextMenu.Group>
+										<ContextMenu.Item variant="destructive" onclick={() => confirmDelete(item)}>
+											<Trash2Icon />
+											삭제하기
+										</ContextMenu.Item>
+									</ContextMenu.Group>
+								</ContextMenu.Content>
+							{/snippet}
+						</GearInventoryGridItem>
 					{/if}
 				{/snippet}
 			</GearInventoryGrid>
@@ -494,8 +476,7 @@
 	<ScrollTopButton scrollRef={viewportRef ?? undefined} />
 {/if}
 
-<!-- Pointer fine 장치에서만 호버 툴팁 표시 -->
-{#if hoverGearData && pointerDetection.isPointerFine && !contextMenuOpen}
+{#if hoverGearData && !contextMenuOpen}
 	<FollowCursor paddingRight={9}>
 		<GearTooltipRenderer
 			gear={hoverGearData ? new ReadonlyGear(hoverGearData) : undefined}
@@ -506,12 +487,13 @@
 	</FollowCursor>
 {/if}
 
-<!-- 터치 장치에서는 클릭 팝업 표시 -->
-{#if popupGearData && popupSeq && !pointerDetection.isPointerFine}
-	<GearDialog
-		gear={new ReadonlyGear(popupGearData)}
-		bind:open={showPopup}
-		onAccept={() => popupSeq !== null && goto(resolve('/gear/[seq]', { seq: String(popupSeq) }))}
+{#if actionItem}
+	<GearActionDialog
+		item={actionItem}
+		onClose={() => (actionItem = null)}
+		onImage={showImage}
+		onExport={handleExportSingleItem}
+		onDelete={confirmDelete}
 	/>
 {/if}
 

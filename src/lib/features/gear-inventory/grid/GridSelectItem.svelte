@@ -8,14 +8,14 @@
 		children,
 		selected = $bindable(false),
 		onclick,
-		onmouseenter,
-		onmouseleave
+		onpointerenter,
+		onpointerleave
 	}: {
 		children: Snippet;
 		selected?: boolean;
 		onclick?: (event: MouseEvent) => void;
-		onmouseenter?: (event: MouseEvent) => void;
-		onmouseleave?: (event: MouseEvent) => void;
+		onpointerenter?: (event: PointerEvent) => void;
+		onpointerleave?: (event: PointerEvent) => void;
 	} = $props();
 </script>
 
@@ -28,8 +28,8 @@
 	)}
 	draggable="false"
 	{onclick}
-	{onmouseenter}
-	{onmouseleave}
+	{onpointerenter}
+	{onpointerleave}
 >
 	{@render children()}
 	<!-- Overlay -->
