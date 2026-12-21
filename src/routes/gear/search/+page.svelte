@@ -65,7 +65,7 @@
 					action: {
 						label: '이동',
 						onClick: () => {
-							goto(resolve('/gear/[seq]', { seq: String(seq) }));
+							goto(resolve('/gear/[seq]', { seq: String(seq) }), { replaceState: true });
 						}
 					}
 				});
