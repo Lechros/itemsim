@@ -149,7 +149,7 @@
 						class="rounded-none ps-4"
 						onSelect={() => selectSoulSummary(soulSummary)}
 					>
-						<ItemRawIcon icon={String(soulSummary.id)} />
+						<ItemRawIcon icon={String(soulSummary.id)} showStatus />
 					</SelectListItem>
 				{/snippet}
 			</SelectList>

@@ -32,7 +32,7 @@
 			onSelect={() => (selectedScroll = scroll)}
 		>
 			{#if scroll.icon}
-				<ItemRawIcon icon={scroll.icon} />
+				<ItemRawIcon icon={scroll.icon} showStatus />
 			{/if}
 		</SelectListItem>
 	{/snippet}

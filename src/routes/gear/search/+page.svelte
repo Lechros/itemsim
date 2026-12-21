@@ -159,7 +159,7 @@
 									onSelect={() => selected.add(item)}
 									onDeselect={() => selected.delete(item)}
 								>
-									<GearIcon icon={item.icon} />
+									<GearIcon icon={item.icon} showStatus />
 								</SelectListItem>
 							{/snippet}
 						</SelectListVirtualizer>
@@ -203,7 +203,7 @@
 									{#each selected.gears as gear (gear.id)}
 										<div class="flex h-12 items-center gap-2 border-b px-1 last:border-b-0">
 											<div class="flex min-w-0 flex-1 items-center gap-3">
-												<GearIcon icon={gear.icon} />
+												<GearIcon icon={gear.icon} showStatus />
 												<span class="min-w-0 flex-1 truncate text-sm font-medium" title={gear.name}
 													>{gear.name}</span
 												>

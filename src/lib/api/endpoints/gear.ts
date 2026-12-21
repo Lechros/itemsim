@@ -2,6 +2,7 @@ import { migrate, type GearData } from '@malib/gear';
 import ky from 'ky';
 import { env } from '#lib/config/env.ts';
 import { join } from '#lib/api/url.ts';
+import { getIconOrigin } from '#lib/api/icon-origin.ts';
 
 export interface SearchGearSummary {
 	id: number;
@@ -78,8 +79,6 @@ export function getGearIconOriginUrl(iconId: string) {
 	return join(env.API_BASE_URL, `/gears/${iconId}/icon/origin`);
 }
 
-export async function getGearIconOrigin(iconId: string) {
-	const url = getGearIconOriginUrl(iconId);
-	const response = await fetch(url, { cache: 'force-cache' });
-	return (await response.json()) as [number, number];
+export function getGearIconOrigin(iconId: string) {
+	return getIconOrigin(getGearIconOriginUrl(iconId));
 }

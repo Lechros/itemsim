@@ -17,7 +17,7 @@
 	const gear = $derived(new ReadonlyGear(gearData));
 </script>
 
-<GearIcon icon={gear.shapeIcon} {scale} />
+<GearIcon icon={gear.shapeIcon} {scale} showStatus />
 {#if gear.star || gear.scrollUpgradeCount}
 	<div class="absolute top-2 left-2 flex gap-1">
 		<Badge variant="outline" class="bg-background/60 backdrop-blur">

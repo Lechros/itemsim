@@ -64,7 +64,7 @@
 										onSelect={() => (selectedId = item.id)}
 										onDeselect={() => (selectedId = undefined)}
 									>
-										<GearIcon icon={item.icon} />
+										<GearIcon icon={item.icon} showStatus />
 									</SelectListItem>
 								{/snippet}
 							</SelectList>
