@@ -101,6 +101,7 @@
 				variant={isCurrent ? 'default' : 'ghost'}
 				size="lg"
 				href={tab.disabled ? undefined : `${page.url.pathname}?tab=${tab.value}`}
+				data-sveltekit-replacestate
 				disabled={tab.disabled}
 				class={cn('relative justify-start text-sm font-medium', !isCurrent && 'text-foreground/80')}
 			>
@@ -141,7 +142,10 @@
 						<DropdownMenu.Item
 							class="min-h-11 px-3"
 							disabled={tab.disabled}
-							onSelect={() => goto(resolve(`/gear/[seq]?tab=${tab.value}`, { seq: String(seq) }))}
+							onSelect={() =>
+								goto(resolve(`/gear/[seq]?tab=${tab.value}`, { seq: String(seq) }), {
+									replaceState: true
+								})}
 						>
 							{#if tab.icon}<tab.icon />{/if}
 							{tab.label}
@@ -174,6 +178,7 @@
 						size="sm"
 						variant={isCurrent ? 'default' : 'secondary'}
 						href={tab.disabled ? undefined : `${page.url.pathname}?tab=${tab.value}`}
+						data-sveltekit-replacestate
 						disabled={tab.disabled}
 						data-pill-tab={tab.value}
 						class={cn('shrink-0 rounded-full px-4')}
