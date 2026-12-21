@@ -214,7 +214,7 @@
 		{#if gear.attributes.skills.length > 0}
 			<div class="flex">
 				<DetailText color="gray" class="w-[85px]" value="사용 가능 스킬" />
-				<DetailText color="gray" value={gear.attributes.skills.join(', ')} />
+				<DetailText color="gray" value={gear.attributes.skills.join(', ')} maxWidth={209} />
 			</div>
 		{/if}
 		{#if gear.maxGrowthLevel !== undefined && gear.attributes.growthLevel !== undefined}

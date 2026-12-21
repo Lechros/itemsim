@@ -20,47 +20,47 @@
 
 	$effect(() => {
 		if (fontRender && !fontRender.isLoading && canvas) {
-			const fcWithColors = items
-				.map((item) => {
-					if (item.char === '\n') {
-						return {
-							codePoint: '\n'.charCodeAt(0),
-							width: 0,
-							height: 0,
-							bits: [],
-							color: 'white'
-						};
-					}
-					const fontChar = fontRender.getCharacter(item.char.charCodeAt(0));
-					if (!fontChar) return null;
-					return {
-						...fontChar,
-						color: item.color
-					};
-				})
-				.filter((fc) => fc !== null);
-
-			const { width: canvasWidth, height: canvasHeight } = getPreSize(fcWithColors, lineHeight);
-			canvas.width = canvasWidth;
-			canvas.height = canvasHeight;
-
-			const ctx = canvas.getContext('2d')!;
-
+			const glyphs = [];
+			let canvasWidth = 0;
+			let canvasHeight = 0;
 			let x = 0;
 			let y = 0;
+			let wrapPending = false;
 
-			for (const { codePoint, width, height, bits, color } of fcWithColors) {
-				if (codePoint === '\n'.charCodeAt(0)) {
+			for (const { char, color } of items) {
+				if (char === '\n') {
 					x = 0;
 					y += lineHeight;
+					wrapPending = false;
 					continue;
 				}
 
-				if (maxWidth && x + width > maxWidth) {
+				const glyph = fontRender.getCharacter(char.charCodeAt(0));
+				if (!glyph) continue;
+
+				if (wrapPending || (maxWidth && x + glyph.width > maxWidth)) {
+					if (char === ' ') {
+						// 다음 글자가 올 때 줄을 바꿔서 줄 끝 공백만으로 빈 줄이 생기지 않게 한다.
+						wrapPending = true;
+						continue;
+					}
 					x = 0;
 					y += lineHeight;
+					wrapPending = false;
 				}
 
+				glyphs.push({ glyph, color, x, y });
+				x += glyph.width;
+				canvasWidth = Math.max(canvasWidth, x);
+				canvasHeight = y + lineHeight;
+			}
+
+			canvas.width = canvasWidth;
+			canvas.height = canvasHeight;
+			const ctx = canvas.getContext('2d')!;
+
+			for (const { glyph, color, x, y } of glyphs) {
+				const { width, height, bits } = glyph;
 				const yOffset = lineHeight - height; // align to baseline
 
 				ctx.fillStyle = color;
@@ -71,47 +71,9 @@
 						}
 					}
 				}
-
-				x += width;
 			}
 		}
 	});
-
-	function getPreSize(
-		items: {
-			codePoint: number;
-			width: number;
-			height: number;
-		}[],
-		lineHeight: number
-	) {
-		let totalWidth = 0;
-		let totalHeight = 0;
-		let x = 0;
-		let y = 0;
-
-		for (const { codePoint, width } of items) {
-			if (codePoint === '\n'.charCodeAt(0)) {
-				x = 0;
-				y += lineHeight;
-				continue;
-			}
-			if (maxWidth && x + width > maxWidth) {
-				x = 0;
-				y += lineHeight;
-			}
-
-			totalWidth = Math.max(totalWidth, x + width);
-			totalHeight = Math.max(totalHeight, y + lineHeight);
-
-			x += width;
-		}
-
-		return {
-			width: totalWidth,
-			height: totalHeight
-		};
-	}
 </script>
 
 <canvas bind:this={canvas}>{items.map((item) => item.char).join('')}</canvas>
