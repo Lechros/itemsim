@@ -21,12 +21,13 @@
 	import { cn } from '#lib/utils/index.ts';
 	import { type Gear } from '@malib/gear';
 	import { ArrowLeft, Check, ChevronDown } from '@lucide/svelte';
-	import { getContext } from 'svelte';
+	import { getAbortSignal, getContext } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
 	import MobileGearPreview from './MobileGearPreview.svelte';
 	import GearManageUI from './tabs/manage/GearManageUI.svelte';
 	import { tabs } from './tabs/tabs';
+	import { createTabSwipe } from './tabSwipe.svelte.ts';
 
 	let {
 		gear,
@@ -80,6 +81,13 @@
 
 	const settingsStore = getContext<SettingsStore>('settingsStore');
 
+	let main: HTMLElement;
+	const swipe = $derived(createTabSwipe(tabStore, selectTab, getAbortSignal()));
+
+	function selectTab(value: string) {
+		return goto(resolve(`/gear/[seq]?tab=${value}`, { seq: String(seq) }), { replaceState: true });
+	}
+
 	/**
 	 * Grid
 	 * - mobile: single column / sticky header with tab menu
@@ -123,15 +131,35 @@
 		<MobileNavbar class="border-b">
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger
+					onpointerdown={(event) => swipe.down(event, main)}
+					onpointermove={swipe.move}
+					onpointerupcapture={swipe.end}
+					onpointercancel={swipe.end}
 					class={cn(
 						buttonVariants({ variant: 'ghost' }),
-						'h-10 flex-1 justify-start text-base font-semibold'
+						'h-10 min-w-0 flex-1 touch-pan-y touch-pinch-zoom justify-start text-base font-semibold select-none'
 					)}
 				>
-					{#if tabStore.currentTab.icon}
-						<tabStore.currentTab.icon />
-					{/if}
-					{tabStore.currentTab.label}
+					<span class="tab-label pointer-events-none min-w-0 flex-1 overflow-clip">
+						<span class="relative flex items-center gap-2" style:transform={swipe.transform}>
+							{#if tabStore.currentTab.icon}
+								<tabStore.currentTab.icon />
+							{/if}
+							{tabStore.currentTab.label}
+							{#if swipe.preview}
+								<span
+									aria-hidden="true"
+									class="absolute flex items-center gap-2"
+									style:left={`${swipe.side * 100}%`}
+								>
+									{#if swipe.preview.icon}
+										<swipe.preview.icon />
+									{/if}
+									{swipe.preview.label}
+								</span>
+							{/if}
+						</span>
+					</span>
 					<ChevronDown class="ml-auto" />
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content
@@ -142,10 +170,7 @@
 						<DropdownMenu.Item
 							class="min-h-11 px-3"
 							disabled={tab.disabled}
-							onSelect={() =>
-								goto(resolve(`/gear/[seq]?tab=${tab.value}`, { seq: String(seq) }), {
-									replaceState: true
-								})}
+							onSelect={() => selectTab(tab.value)}
 						>
 							{#if tab.icon}<tab.icon />{/if}
 							{tab.label}
@@ -200,40 +225,48 @@
 		</div>
 
 		<!-- Center: enchant content (직각 테두리·배경으로 Card와 구분) -->
-		<main>
-			<Tabs.Root value={tabStore.currentTab.value}>
-				<Tabs.Content value="default">
-					<GearManageUI {gear} {seq} {onGearUpdated} />
-				</Tabs.Content>
-				<Tabs.Content value="props">
-					<GearAttributeUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="starforce">
-					<GearStarforceUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="scroll">
-					<GearUpgradeUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="growth">
-					{#key gear}
-						<GearGrowthUI {gear} />
-					{/key}
-				</Tabs.Content>
-				<Tabs.Content value="bonus">
-					<GearAddOptionUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="pot">
-					<GearPotentialUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="addiPot">
-					<GearAdditionalPotentialUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="exceptional">
-					<GearExceptionalUI {gear} />
-				</Tabs.Content>
-				<Tabs.Content value="soul">
-					<GearSoulWeaponUI {gear} />
-				</Tabs.Content>
+		<main bind:this={main} class:swiping={swipe.side !== 0}>
+			<Tabs.Root
+				value={tabStore.currentTab.value}
+				style={swipe.transform && `transform: ${swipe.transform}`}
+			>
+				{#each tabs as tab (tab.value)}
+					{@const preview = swipe.preview?.value === tab.value}
+					<Tabs.Content
+						value={tab.value}
+						inert={preview}
+						class={preview
+							? 'pointer-events-none absolute max-h-dvh w-full overflow-clip'
+							: undefined}
+						style={preview
+							? `display: block !important; left: ${swipe.side * 100}%; top: ${swipe.scrollTop}px`
+							: undefined}
+					>
+						{#if tab.value === 'default'}
+							<GearManageUI {gear} {seq} {onGearUpdated} />
+						{:else if tab.value === 'props'}
+							<GearAttributeUI {gear} />
+						{:else if tab.value === 'starforce'}
+							<GearStarforceUI {gear} />
+						{:else if tab.value === 'scroll'}
+							<GearUpgradeUI {gear} />
+						{:else if tab.value === 'growth'}
+							{#key gear}
+								<GearGrowthUI {gear} />
+							{/key}
+						{:else if tab.value === 'bonus'}
+							<GearAddOptionUI {gear} />
+						{:else if tab.value === 'pot'}
+							<GearPotentialUI {gear} />
+						{:else if tab.value === 'addiPot'}
+							<GearAdditionalPotentialUI {gear} />
+						{:else if tab.value === 'exceptional'}
+							<GearExceptionalUI {gear} />
+						{:else if tab.value === 'soul'}
+							<GearSoulWeaponUI {gear} />
+						{/if}
+					</Tabs.Content>
+				{/each}
 			</Tabs.Root>
 		</main>
 	</div>
@@ -259,3 +292,23 @@
 		{/if}
 	{/key}
 </div>
+
+<style>
+	.tab-label {
+		/* Match the space beside the chevron without moving the label or the touch targets. */
+		--fade: 1.125rem;
+		margin-inline-start: calc(-1 * var(--fade));
+		padding-inline-start: var(--fade);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--fade),
+			black calc(100% - var(--fade)),
+			transparent
+		);
+	}
+
+	.swiping {
+		overflow-x: clip;
+	}
+</style>
