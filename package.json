@@ -25,7 +25,7 @@
 		"@eslint/compat": "2.1.1",
 		"@lucide/svelte": "1.91.0",
 		"@playwright/test": "^1.65.1",
-		"@sveltejs/adapter-cloudflare": "^9.0.1",
+		"@sveltejs/adapter-cloudflare": "^10.0.0",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/load-config": "0.2.4",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
@@ -36,6 +36,7 @@
 		"@typescript-eslint/parser": "8.75.0",
 		"@typescript/native": "npm:typescript@7.0.2",
 		"bits-ui": "^2.22.0",
+		"cf": "^1.4.0",
 		"clsx": "^2.1.1",
 		"eslint": "10.16.0",
 		"eslint-plugin-svelte": "^3.24.1",
@@ -54,8 +55,7 @@
 		"typescript": "~6.0.3",
 		"vaul-svelte": "1.0.0-next.7",
 		"vite": "^8.4.0",
-		"vitest": "^5.1.2",
-		"wrangler": "^4.169.0"
+		"vitest": "^5.1.2"
 	},
 	"dependencies": {
 		"@malib/gear": "2.4.0",
