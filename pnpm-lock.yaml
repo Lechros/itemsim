@@ -217,7 +217,7 @@ importers:
         version: 1.5.0
       virtua:
         specifier: ^0.56.0
-        version: 0.56.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        version: 0.56.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
     devDependencies:
       '@eslint/compat':
         specifier: 2.1.1
@@ -2720,8 +2720,8 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  virtua@0.56.0:
-    resolution: {integrity: sha512-KwXPzgT98ZsBn6qhv+OQDnsp7D/UvGmfkaa1dsOF7RGXef7LdlAHdYo0SxOMPQhHlZQBZnOZxjE1uvvBVKLF6Q==}
+  virtua@0.56.1:
+    resolution: {integrity: sha512-pCKkmsGmflf0V9ZdTsDbSDiHAKJb7Etdcmso7guwOiOUKibqawnjURlBHFRPbW+wAA/dEgy05z+kJ7eyYzUnjg==}
     peerDependencies:
       '@angular/common': '>=20.0.0'
       '@angular/core': '>=20.0.0'
@@ -4973,7 +4973,7 @@ snapshots:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-toolbelt: 0.7.1(svelte@5.60.2(@typescript-eslint/types@8.75.0))
 
-  virtua@0.56.0(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
+  virtua@0.56.1(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
     optionalDependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
