@@ -223,8 +223,8 @@ importers:
         specifier: 2.1.1
         version: 2.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
       '@lucide/svelte':
-        specifier: 1.91.0
-        version: 1.91.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        specifier: 1.96.0
+        version: 1.96.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.2
@@ -882,8 +882,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucide/svelte@1.91.0':
-    resolution: {integrity: sha512-o/xI0YhNkMQrsvfRsYpIvIqYa62Z/1R5nXnsHISLUBJGKG47esEPv5wssKdEuqB06Lb0l47ivXxoY/qYamUAHQ==}
+  '@lucide/svelte@1.96.0':
+    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
     peerDependencies:
       svelte: ^5
 
@@ -3346,7 +3346,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucide/svelte@1.91.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
+  '@lucide/svelte@1.96.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))':
     dependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 

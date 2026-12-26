@@ -23,7 +23,7 @@
 	},
 	"devDependencies": {
 		"@eslint/compat": "2.1.1",
-		"@lucide/svelte": "1.91.0",
+		"@lucide/svelte": "1.96.0",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-cloudflare": "^10.0.0",
 		"@sveltejs/kit": "^3.4.1",
