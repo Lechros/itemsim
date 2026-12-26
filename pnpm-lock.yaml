@@ -275,7 +275,7 @@ importers:
         version: 3.24.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       globals:
         specifier: ^17.14.0
-        version: 17.15.0
+        version: 17.15.1
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -2036,8 +2036,8 @@ packages:
     resolution: {integrity: sha512-c/c15i26VrJ4IRt5Z89DnIzCGDn9EcebibhAOjw5ibqEHsE1wLUgkPn9RDmNcUKyU87GeaL633nyJ+pplFR2ZQ==}
     engines: {node: '>=18'}
 
-  globals@17.15.0:
-    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   gopd@1.2.0:
@@ -4293,7 +4293,7 @@ snapshots:
 
   globals@16.5.0: {}
 
-  globals@17.15.0: {}
+  globals@17.15.1: {}
 
   gopd@1.2.0: {}
 
