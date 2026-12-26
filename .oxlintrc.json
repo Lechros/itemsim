@@ -16,6 +16,7 @@
 		"**/.vercel",
 		"**/.netlify",
 		"**/.wrangler",
+		"**/.cloudflare",
 		".svelte-kit",
 		"build",
 		"**/.DS_Store",
