@@ -38,7 +38,7 @@
 		"bits-ui": "^2.22.0",
 		"cf": "^1.4.0",
 		"clsx": "^2.1.1",
-		"eslint": "10.16.0",
+		"eslint": "10.17.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
 		"jsdom": "^31.0.1",
